@@ -23,6 +23,7 @@
 | Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a delivered report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `DELIVERED` or `HANDED_OVER`; reports and sending reports are kept forever |
 | Q7: notifications | v1: dashboard and log only, `/ready` stays green; active notification (e-mail or other channels) is planned for a later version ([[Implementation Plan\|Implementation-Plan]]) |
+| Q20: repeated Redis hand-off | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; the consumer must ignore a message ID it already processed ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
 
 ## Open
 
@@ -40,4 +41,3 @@
 | Q17 | One Redis list per source (ACL can bind a source to its key) or one shared list (`sourceid` from the envelope trusted)? | [[ADR 0014\|ADR-0014-Redis-Ingestion]] | One list per source |
 | Q18 | Which component pushes to Redis on the AP side: a new backend in peppol-reporting (U10), or something phoss AP specific? | Source APs | New backend in peppol-reporting, usable by every AP |
 | Q19 | Format of the send request in the out list (field names, payload as plain XML string or Base64)? Does a consumer exist already that dictates it? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | JSON version 1 as proposed, XML as string |
-| Q20 | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; is "the consumer ignores a known message ID" an acceptable contract? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | Yes |

@@ -1,6 +1,6 @@
 # ADR 0015 - Report hand-off through a Redis list (LPUSH, no feedback)
 
-Status: Accepted in principle (owner, 2026-12-02: "LPUSH for sending the reports", "hand-off only, no feedback"); the message format is proposed
+Status: Accepted in principle (owner, 2026-12-02: "LPUSH for sending the reports", "hand-off only, no feedback"); the duplicate contract is decided (Q20); the message format is proposed
 
 ## Context
 
@@ -41,7 +41,7 @@ Status: Accepted in principle (owner, 2026-12-02: "LPUSH for sending the reports
 
 ![Run states](images/run-states.png)
 
-* Recovery: a run found in `SUBMITTING` after a crash is pushed **again with the same message ID** - the collector cannot see whether the consumer already took the first one. The consumer contract therefore says: ignore a message ID that was already processed.
+* Recovery: a run found in `SUBMITTING` after a crash is pushed **again with the same message ID** - the collector cannot see whether the consumer already took the first one. The consumer contract therefore says: ignore a message ID that was already processed (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q20).
 
 ## Consequences
 
