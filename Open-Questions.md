@@ -24,13 +24,13 @@
 | Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `DELIVERED` or `HANDED_OVER`; reports and sending reports are kept forever |
 | Q7: notifications | v1: dashboard and log only, `/ready` stays green; active notification (e-mail or other channels) is planned for a later version ([[Implementation Plan\|Implementation-Plan]]) |
 | Q20: repeated Redis hand-off | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; the consumer must ignore a message ID it already processed ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
+| Q8: ineligible document types | Skipped (not stored, envelope not rejected) with a warning in the log ([[Ingest API\|Ingest-API]]) |
+| Q9: duplicates | The first entry wins; every later entry with the same source ID and item ID logs a warning, saying whether the content differs ([[Ingest API\|Ingest-API]]) |
 
 ## Open
 
 | # | Question | Impact | Current assumption |
 |---|----------|--------|--------------------|
-| Q8 | Items with a document type that is not eligible for reporting: reject or accept and ignore? The client skips them anyway. | [[Ingest API\|Ingest-API]] | Reject with reason |
-| Q9 | A duplicate (same source ID and item ID) with different content: ignore, or reject? | [[Ingest API\|Ingest-API]] | Ignore, first version wins, counted as duplicate |
 | Q10 | Test database: Docker Compose (PostgreSQL, MySQL, MongoDB, Redis) or Testcontainers? | Phase 2 | Docker Compose, like peppol-reporting |
 | Q11 | Configuration prefix `peppol.collector.` and package `com.helger.peppol.reportingcollector`? | All | As proposed |
 | Q12 | German and English UI (as phorm-uploader) or English only? | Phase 7 | English only, text enums prepared so that German can be added |

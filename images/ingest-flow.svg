@@ -53,8 +53,10 @@
 
   <g font-size="12">
     <text x="140" y="264" fill="#c53030">4a. Any item invalid: 400, rejected IDs with reason, nothing stored</text>
-    <text x="500" y="300">4b. All valid: one transaction,</text>
+    <text x="500" y="286">4b. All valid: one transaction,</text>
+    <text x="500" y="300">skip ineligible document types (warning),</text>
     <text x="500" y="314">insert, skip existing (source ID, item ID)</text>
+    <text x="500" y="376" font-size="11" fill="#555">every duplicate: warning in the log, first version wins</text>
     <text x="500" y="352">inserted n, duplicates m</text>
     <text x="140" y="400">5. 200 {"version":1,"accepted":n,"duplicates":m,"rejected":[]}</text>
   </g>
@@ -65,6 +67,6 @@
     <text x="45" y="462" font-weight="bold">Error handling on the AP side (peppol-reporting-backend-httpclient)</text>
     <text x="45" y="482">• 408, 429, 5xx or network error: retry with exponential back-off and jitter (default 5 attempts, 1 s to 1 min).</text>
     <text x="45" y="500">• 400 with rejected items: the AP sets the named items aside and submits the rest again; other 4xx: no retry.</text>
-    <text x="45" y="518">• A resubmission is always safe: the collector counts items it already has as duplicates, not as errors.</text>
+    <text x="45" y="518">• A resubmission is always safe: the collector counts items it already has as duplicates (first version wins), not as errors.</text>
   </g>
 </svg>

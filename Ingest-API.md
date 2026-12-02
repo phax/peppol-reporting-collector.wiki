@@ -78,14 +78,16 @@ All checks run before anything is written:
 4. `seatid` equals the configured Seat ID of the deployment ([[ADR 0003|ADR-0003-One-Seat-ID-per-Deployment]]), case-insensitively as the client compares.
 5. For every item:
    * the item can be parsed and is complete,
-   * `getReportingServiceProviderID ()` (C2 when sending, C3 when receiving) equals the configured Seat ID,
-   * the document type is eligible for reporting (the client already skips ineligible ones; see [[Open Questions|Open-Questions]] Q8).
+   * `getReportingServiceProviderID ()` (C2 when sending, C3 when receiving) equals the configured Seat ID.
+
+Items whose document type is not eligible for reporting (`PeppolReportingHelper.isDocumentTypeEligableForReporting (scheme, value)`, the same check the client uses) are **skipped**: not stored, not a reason to reject the envelope, and logged as a warning with source ID, item ID and document type (owner decision, [[Open Questions|Open-Questions]] Q8).
+The client already skips them, so this only happens with other clients or after a change of the eligibility rules.
 
 ## Responses
 
 | Situation | HTTP status | Body | Client behaviour (peppol-reporting 5.0.0) |
 |-----------|-------------|------|------------------------------------------|
-| All items stored or already present | 200 | `{"version":1,"accepted":n,"duplicates":m,"rejected":[]}` | Logs the counts |
+| All items stored, already present or skipped | 200 | `{"version":1,"accepted":n,"duplicates":m,"rejected":[]}`; `accepted` counts the stored items only, skipped items are in neither counter | Logs the counts |
 | At least one item invalid (check 5) | 400 | `{"version":1,"accepted":0,"duplicates":0,"rejected":[{"id":"...","reason":"..."}]}`, nothing stored | Throws `PeppolReportingSubmissionRejectedException` with the rejected items; no retry |
 | Envelope cannot be parsed, wrong version, seat ID mismatch (checks 2, 4) | 400 | `{"error":"..."}` | `PeppolReportingBackendException`, no retry |
 | Missing or unknown token, disabled source | 401 | `{"error":"Invalid or missing API token"}` (same text as phoss AP) | No retry |
@@ -122,4 +124,5 @@ The existing `peppol-reporting-backend-redis` is a storage backend (hashes plus 
 
 The unique key is (source ID, item ID).
 Re-sending an item - after a timeout, a 5xx, or a restart of the AP - is always safe: it is counted as a duplicate.
-The content of a duplicate is **not** compared with the stored item; the first version wins (see [[Open Questions|Open-Questions]] Q9).
+The **first version wins**; the stored item is never changed (owner decision, [[Open Questions|Open-Questions]] Q9).
+Every duplicate is logged as a warning with source ID and item ID, after the commit. For that the collector reads the stored item and compares it field by field; the warning says whether the content is identical (a normal retry of the AP) or different (the differing fields are named, not their values, because of the end user ID).
