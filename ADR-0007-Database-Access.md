@@ -24,7 +24,7 @@ Status: Accepted for the set of databases (owner decision, 2026-12-02, [[Open Qu
   * No Flyway: on start the collector creates its indexes (idempotent `createIndex`) and records a schema version in a collection `rc_schema`; later changes are numbered Java migration steps checked against that version.
   * Report storage with `PeppolReportStorageMongoDB` and `PeppolReportMongoDBHandler.create (connection string, database name)` on the same database; this is a second client until `MongoClientWrapper` can share the collector's client ([[Upstream Tasks|Upstream-Tasks]] U12).
 * The SQL report storage of peppol-reporting-support uses the same database with its own schema `report` and its own Flyway history table ([[ADR 0008|ADR-0008-Report-Storage]]), as phoss AP does.
-* Tests run against real servers started by Docker Compose (like `unittest-db-docker-compose.yml` of peppol-reporting), because peppol-reporting-support refuses H2 ([[Open Questions|Open-Questions]] Q10); MongoDB is started with `--replSet` and initialised as a single-node replica set.
+* Tests run against real servers started by Docker Compose (like `unittest-db-docker-compose.yml` of peppol-reporting), because peppol-reporting-support refuses H2 (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q10: "docker compose like peppol reporting"; no Testcontainers); MongoDB is started with `--replSet` and initialised as a single-node replica set.
 * Time stamps are stored in UTC.
 
 ## Consequences

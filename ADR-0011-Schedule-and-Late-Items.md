@@ -11,6 +11,7 @@ Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]]
   * Section 2.2.1: a Reporting Period starts at 00:00:00 UTC of the first day and ends at 23:59:59 UTC of the last day. The guideline gives no time zone for the deadline.
 * phoss AP creates and sends the reports of the previous month by cron: `peppol.reporting.schedule.day-of-month` (default 2, the code allows 1 to 15), `.hour` (default 6), `.minute` (default 7).
 * Items arrive with a delay: the httpclient backend retries only a few times (default 5 attempts, back-off from 1 s up to at most 1 min) and then reports the failure to the AP; an AP that is down, or an inbound transaction that waits for the C4 country code, can deliver much later.
+* Items that could not be delivered are replayed later by the AP ([[Upstream Tasks|Upstream-Tasks]] U6); the collector needs no extra function for them, they are late items like any other (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q14: "it can be replayed later anyway").
 * The collector cannot know whether an AP had no transactions or did not deliver - the protocol has no heartbeat.
 
 ![Reporting window](images/reporting-window.png)
@@ -24,9 +25,9 @@ Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]]
 * **Cut-off**: a run includes every item of the period that is stored when the build starts; `items_until_dt` records the highest `received_dt` included.
 * **Late items**: items of a period whose `received_dt` is after `items_until_dt` of its latest generation are counted per period and shown on the dashboard. They are never added automatically.
 * **Replacements** (new generation 2, 3, ...): an operator can create one per report type and period **until the deadline**. It includes everything stored by then, so it is always a complete report, as OpenPeppol only processes the latest one.
-  * After the deadline the UI button is disabled and the worker refuses to submit a replacement of a report that was already delivered or handed over (state `FAILED` with reason "deadline passed"); late items remain visible.
-  * A new generation is only submitted when the previous generation of the same report type is in a final state (`DELIVERED`, `FAILED`, `INVALID`, `HANDED_OVER`). Otherwise phoss AP could still retry the older report and deliver it after the newer one, and the older one would win.
-* **Late sending**: if no generation of a report type was delivered or handed over before the deadline (for example after a long phoss AP outage, or a retry after `FAILED`), the latest generation is still sent after the deadline, although OpenPeppol "WILL NOT" process it - the transmission is then on record. The dashboard marks such a run as "sent late" (`submitted_dt` after the deadline) and the log warns.
+  * After the deadline the UI button is disabled and the worker refuses to submit a replacement of a report that was already handed over (state `FAILED` with reason "deadline passed"); late items remain visible.
+  * A new generation is only submitted when the previous generation of the same report type is in a final state (`HANDED_OVER`, `FAILED`, `INVALID`), so the hand-overs keep their order. The collector does not see the AP's own retries ([[ADR 0009|ADR-0009-Transmission-via-HTTP]]): an AP that still retries an older generation can deliver it after the newer one, and the older one would win. The UI reminds the operator to check the AP before creating a replacement.
+* **Late sending**: if no generation of a report type was handed over before the deadline (for example after a long outage of the sending AP, or a retry after `FAILED`), the latest generation is still sent after the deadline, although OpenPeppol "WILL NOT" process it - the transmission is then on record. The dashboard marks such a run as "sent late" (`submitted_dt` after the deadline) and the log warns.
 
 ## Consequences
 

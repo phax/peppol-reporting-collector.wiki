@@ -20,7 +20,7 @@ Status: Accepted (owner request, 2026-12-02: "use peppol-ap-support for the stor
   * MongoDB: `PeppolReportStorageMongoDB` in the collector database, collections `peppol-reports` and `peppol-reporting-sending-reports`.
 * The run state ([[ADR 0010|ADR-0010-Reporting-Runs-and-HA]]) is kept separately in `rc_run`, because the storage has no keys, no status and no read API.
 * The validation result returned by `validateAndStorePeppolTSR10` / `validateAndStorePeppolEUSR11` decides between the states `CREATED` and `INVALID`.
-* The transmission goes through `sendPeppolReport` with an `IPeppolReportSenderCallback` that calls phoss AP ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]), so the sending report is stored the standard way.
+* The transmission goes through `sendPeppolReport` with an `IPeppolReportSenderCallback` that calls the sending API ([[ADR 0009|ADR-0009-Transmission-via-HTTP]]) or pushes to Redis ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]), so the sending report is stored the standard way.
 * File storage is not offered in v1.
 
 ## Consequences

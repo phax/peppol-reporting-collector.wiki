@@ -1,6 +1,6 @@
 # ADR 0014 - Item ingestion from Redis lists (BLPOP)
 
-Status: Accepted in principle (owner, 2026-12-02: "it should use BLPOP to get ingestion data"); the details are proposed
+Status: Accepted (owner, 2026-12-02: "it should use BLPOP to get ingestion data"; Q16: keep `BLPOP` and document the gap; Q17: "one list per source"); the other details are proposed
 
 ## Context
 
@@ -19,7 +19,7 @@ Status: Accepted in principle (owner, 2026-12-02: "it should use BLPOP to get in
 ### Format and keys
 
 * Every list element is **one envelope JSON v1**, exactly the body of the HTTP API (`PeppolReportingEnvelopeJsonHelper`), with 1 to 100 items.
-* One list per source: `<prefix>in:<source ID>`, default prefix `peppol:collector:` (configurable).
+* One list per source: `<prefix>in:<source ID>`, default prefix `peppol:collector:` (configurable) (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q17).
 * The AP appends with `RPUSH`; together with `BLPOP` this keeps the order (FIFO).
 
 ### Authentication
@@ -53,7 +53,9 @@ Status: Accepted in principle (owner, 2026-12-02: "it should use BLPOP to get in
 
 `BLPOP` deletes the element before the collector has stored it. If the instance dies between the pop and the database commit, that envelope is **lost**; the AP considers it delivered.
 `BLMOVE <in> <processing> LEFT RIGHT` with an `LREM` after the commit would close this gap (reliable queue pattern) at the cost of a recovery job for orphaned processing entries.
-Kept as [[Open Questions|Open-Questions]] Q16, because the owner asked for `BLPOP`.
+Not used: the owner decided to keep `BLPOP` and document the gap (2026-12-02, [[Open Questions|Open-Questions]] Q16). Operators who cannot accept it use the HTTP channel, which has no loss window.
+
+The AP-side component that pushes to Redis is outside phoss AP, so that every AP can use it: a new backend in peppol-reporting ([[Upstream Tasks|Upstream-Tasks]] U10; owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q18).
 
 ## Consequences
 

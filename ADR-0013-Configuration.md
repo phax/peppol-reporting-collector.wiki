@@ -1,6 +1,6 @@
 # ADR 0013 - Configuration through ph-config
 
-Status: Proposed
+Status: Accepted for prefix and package (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q11: "as proposed"); the rest proposed
 
 ## Context
 
@@ -9,7 +9,7 @@ Status: Proposed
 
 ## Decision
 
-* All own keys are read through ph-config with the prefix `peppol.collector.`; a typed `CollectorConfig` wraps them.
+* All own keys are read through ph-config with the prefix `peppol.collector.` (root package `com.helger.peppol.reportingcollector`); a typed `CollectorConfig` wraps them.
 * The keys of the libraries keep their own names: `peppol.report.jdbc.*` / `peppol.report.flyway.*` for the report storage.
   The collector's own database keys `peppol.collector.jdbc.*` / `peppol.collector.flyway.*`; the `peppol.report.jdbc.*` keys default to the same database, as in phoss AP.
 * Spring Boot keys (`server.port`, ...) stay Spring Boot keys.

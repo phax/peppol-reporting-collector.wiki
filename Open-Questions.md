@@ -19,25 +19,24 @@
 | Q2: schedule and deadline | Same rules as phoss AP (day 1 to 15), default **day 3** to spread the load; deadline end of day 15 of the following month, taken as UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q3: replacement reports | Allowed during the regular submitting period, i.e. until the deadline; OpenPeppol processes only the latest received report ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q4: API tokens | One token per source, created in the UI ([[ADR 0005\|ADR-0005-Authentication]]) |
-| Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) |
-| Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a delivered report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
-| Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `DELIVERED` or `HANDED_OVER`; reports and sending reports are kept forever |
+| Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a handed-over report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
+| Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `HANDED_OVER`; reports and sending reports are kept forever |
 | Q7: notifications | v1: dashboard and log only, `/ready` stays green; active notification (e-mail or other channels) is planned for a later version ([[Implementation Plan\|Implementation-Plan]]) |
 | Q20: repeated Redis hand-off | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; the consumer must ignore a message ID it already processed ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
 | Q8: ineligible document types | Skipped (not stored, envelope not rejected) with a warning in the log ([[Ingest API\|Ingest-API]]) |
 | Q9: duplicates | The first entry wins; every later entry with the same source ID and item ID logs a warning, saying whether the content differs ([[Ingest API\|Ingest-API]]) |
+| Q10: test databases | Docker Compose, like peppol-reporting (PostgreSQL, MySQL, MongoDB as single-node replica set, Redis); no Testcontainers ([[ADR 0007\|ADR-0007-Database-Access]]) |
+| Q11: configuration prefix and package | As proposed: `peppol.collector.` and `com.helger.peppol.reportingcollector` ([[ADR 0013\|ADR-0013-Configuration]]) |
+| Q12: UI languages | English only ([[Implementation Plan\|Implementation-Plan]]) |
+| Q13: delivery feedback | No status polling and no MLS feedback: delivery is the job of the AP; a report is final when it is handed over ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]], [[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
+| Q14: items the AP could not deliver | No collector function: the AP replays them later ([[Upstream Tasks\|Upstream-Tasks]] U6), and they arrive as late items ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
+| Q15: new item version after the MLS outcome | No timeline known; v1 supports item version 1 only ([[ADR 0012\|ADR-0012-Format-Versions]]) |
+| Q16: `BLPOP` loss window | Keep `BLPOP` and document the gap; no `BLMOVE` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
+| Q17: Redis lists | One list per source ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
+| Q18: AP-side Redis pusher, sending API | Outside phoss AP: a new backend in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U10). The collector also works without phoss AP, so the sending API is configurable: `POST` or `PUT`, URL, custom headers, with or without SBDH ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q19: Redis out list format | JSON version 1 as proposed, report XML as string ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
 
 ## Open
 
-| # | Question | Impact | Current assumption |
-|---|----------|--------|--------------------|
-| Q10 | Test database: Docker Compose (PostgreSQL, MySQL, MongoDB, Redis) or Testcontainers? | Phase 2 | Docker Compose, like peppol-reporting |
-| Q11 | Configuration prefix `peppol.collector.` and package `com.helger.peppol.reportingcollector`? | All | As proposed |
-| Q12 | German and English UI (as phorm-uploader) or English only? | Phase 7 | English only, text enums prepared so that German can be added |
-| Q13 | Should the collector also accept the reporting status feedback (MLS) forwarded by phoss AP, or is polling `GET /api/outbound/status` enough? | [[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]] | Polling |
-| Q14 | What does phoss AP do with transactions whose item could not be submitted (collector down for longer than the retries)? | Completeness | Depends on [[Upstream Tasks\|Upstream-Tasks]] U6 |
-| Q15 | Expected OpenPeppol changes after the MLS outcome (new `PeppolReportingItem` version) - timeline? | [[ADR 0012\|ADR-0012-Format-Versions]] | Version 1 only for now |
-| Q16 | `BLPOP` loses an envelope if the collector dies between the pop and the commit. Accept, or use `BLMOVE` into a processing list plus `LREM` after the commit (no loss, needs a recovery job)? | [[ADR 0014\|ADR-0014-Redis-Ingestion]] | `BLPOP` as requested, gap documented |
-| Q17 | One Redis list per source (ACL can bind a source to its key) or one shared list (`sourceid` from the envelope trusted)? | [[ADR 0014\|ADR-0014-Redis-Ingestion]] | One list per source |
-| Q18 | Which component pushes to Redis on the AP side: a new backend in peppol-reporting (U10), or something phoss AP specific? | Source APs | New backend in peppol-reporting, usable by every AP |
-| Q19 | Format of the send request in the out list (field names, payload as plain XML string or Base64)? Does a consumer exist already that dictates it? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | JSON version 1 as proposed, XML as string |
+None at the moment. New questions get the next number (Q22).

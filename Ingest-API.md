@@ -113,7 +113,7 @@ The same envelope can be delivered through Redis instead of HTTP:
 | Checks, storage, duplicates | as above | identical code |
 | Rejection | 400 response to the AP | entry in `peppol:collector:rejected:<source ID>` (original + response), shown in the UI; the AP is not informed |
 | Collector unavailable | 503, client retries | element stays in Redis until a collector pops it; database down after the pop: pushed back to the head |
-| Loss window | none (the AP gets no 2xx before the commit) | crash between `BLPOP` and commit loses the envelope ([[Open Questions\|Open-Questions]] Q16) |
+| Loss window | none (the AP gets no 2xx before the commit) | crash between `BLPOP` and commit loses the envelope (accepted and documented, [[Open Questions\|Open-Questions]] Q16) |
 | AP component | `peppol-reporting-backend-httpclient` (exists) | Redis list backend ([[Upstream Tasks\|Upstream-Tasks]] U10, new) |
 
 ![Redis flows](images/redis-flows.png)

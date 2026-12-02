@@ -73,21 +73,24 @@ Needed when the Redis ingestion or the Redis transmission mode is on. Client: Je
 | `peppol.collector.completeness.block` | `false` | Keep runs in `PLANNED` while a source is silent |
 | `peppol.collector.worker.interval` | `1m` | Worker loop |
 | `peppol.collector.worker.lease` | `10m` | Lease length |
-| `peppol.collector.status.interval` | `10m` | Status polling of submitted runs |
-| `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `DELIVERED` or `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
+| `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
 
 ## Transmission
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.transmission.mode` | `phossap` | `phossap` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) or `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`, no feedback) |
+| `peppol.collector.transmission.mode` | `http` | `http` ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]: request to a configurable sending API) or `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`); no feedback in either mode |
 
-## phoss AP
+## Sending API
 
-Needed for the transmission mode `phossap`.
+Needed for the transmission mode `http` (owner decision, [[Open Questions\|Open-Questions]] Q18). Examples for phoss AP are in [[ADR 0009\|ADR-0009-Transmission-via-HTTP]].
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.phossap.url` | none, mandatory in mode `phossap` | Base URL of the sending phoss AP |
-| `peppol.collector.phossap.token` | none | `X-Token` (phoss AP `phase4.api.requiredtoken`) |
-| `peppol.collector.phossap.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover the synchronous AS4 send |
+| `peppol.collector.http.method` | `POST` | `POST` or `PUT` |
+| `peppol.collector.http.url` | none, mandatory in mode `http` | URL template; placeholders `{senderid}`, `{receiverid}`, `{doctypeid}`, `{processid}`, `{c1cc}`, `{messageid}`, `{reporttype}`, `{period}`, `{generation}`, each URL-encoded |
+| `peppol.collector.http.header.<name>` | none | Any number of request headers, e.g. `peppol.collector.http.header.X-Token`; values are secrets |
+| `peppol.collector.http.sbdh` | `false` | `false`: body is the report XML; `true`: body is an SBD built by the collector, with the message ID as SBDH instance identifier |
+| `peppol.collector.http.accepted-status` | `2xx` | Status codes that mean "handed over", comma-separated codes or classes (phoss AP: `2xx,422`) |
+| `peppol.collector.http.alert-after` | `5` | Failed attempts after which a run in `SUBMITTING` is shown as error |
+| `peppol.collector.http.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover a synchronous AS4 send |

@@ -22,7 +22,7 @@ Facts from the code:
 
 * The collector is its own repository `phax/peppol-reporting-collector` and its own deployable application.
 * Dependency direction: collector → peppol-ap-support (`peppol-reporting-support`) → peppol-reporting. No library depends on the collector.
-* The collector talks to phoss AP only over HTTP ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]); it has no compile dependency on phoss AP.
+* The collector talks to the sending AP only over a configurable HTTP API ([[ADR 0009|ADR-0009-Transmission-via-HTTP]]); it has no compile dependency on phoss AP and works with other APs as well.
 * The AP side needs no new code in the collector repository: it uses `peppol-reporting-backend-httpclient` from peppol-reporting.
 
 ## Consequences

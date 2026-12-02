@@ -17,7 +17,7 @@
   * [[0006 Item storage|ADR-0006-Item-Storage]]
   * [[0007 Database access|ADR-0007-Database-Access]]
   * [[0008 Report storage|ADR-0008-Report-Storage]]
-  * [[0009 Transmission via phoss AP|ADR-0009-Transmission-via-phoss-AP]]
+  * [[0009 Transmission via HTTP|ADR-0009-Transmission-via-HTTP]]
   * [[0010 Reporting runs and HA|ADR-0010-Reporting-Runs-and-HA]]
   * [[0011 Schedule, deadline, replacements|ADR-0011-Schedule-and-Late-Items]]
   * [[0012 Format versions|ADR-0012-Format-Versions]]

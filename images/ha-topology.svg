@@ -20,8 +20,8 @@
     <text x="555" y="208" font-size="11" fill="#444">ingest + run worker + UI</text>
 
     <rect x="740" y="110" width="220" height="60" rx="8" fill="#eaf6ea" stroke="#2f855a"/>
-    <text x="850" y="136" font-weight="bold">Sending phoss AP</text>
-    <text x="850" y="154" font-size="11" fill="#444">(itself HA, shared DB)</text>
+    <text x="850" y="136" font-weight="bold">Sending AP</text>
+    <text x="850" y="154" font-size="11" fill="#444">(e.g. phoss AP, itself HA)</text>
   </g>
 
   <path d="M445,290 L445,350 A110,13 0 0 0 665,350 L665,290" fill="#fff6dc" stroke="#b7791f"/>

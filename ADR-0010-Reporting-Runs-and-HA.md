@@ -6,7 +6,7 @@ Status: Proposed
 
 * The collector must run in HA mode (owner, Q5 of the discussion): several instances, one database (PostgreSQL, MySQL or MongoDB, [[ADR 0007|ADR-0007-Database-Access]]).
 * phoss AP has no lock for its reporting scheduler; it relies on `peppol.reporting.schedule.enabled=true` on exactly one instance. For its other jobs it claims work with conditional `UPDATE ... WHERE status = ... AND next_retry_dt <= ?` and `SELECT ... FOR UPDATE SKIP LOCKED`, without leader election.
-* A report run has several steps with side effects (store report, hand over to phoss AP); an instance can die in between.
+* A report run has several steps with side effects (store report, hand it over to the sending AP or to Redis); an instance can die in between.
 * peppol-reporting-support's storage is insert-only and keeps no status ([[ADR 0008|ADR-0008-Report-Storage]]).
 
 ## Decision
@@ -21,11 +21,9 @@ Status: Proposed
 | `PLANNED` | Created by the scheduler or an operator | build → `CREATED` or `INVALID` |
 | `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`, and only when the previous generation of the same report type is final, [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `INVALID` | Schematron errors; report stored with `repvalid = false`, never sent | final, alert |
-| `SUBMITTING` | SBDH instance ID / message ID stored, hand-over in progress or unclear | → `SUBMITTED`, or `HANDED_OVER` in Redis mode |
-| `HANDED_OVER` | Redis mode only: pushed to the out list; no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) | final |
-| `SUBMITTED` | phoss AP has the transaction | → `DELIVERED` / `FAILED` |
-| `DELIVERED` | phoss AP status `sent` | final |
-| `FAILED` | phoss AP status `rejected` or `permanently_failed`; or a replacement that was not submitted before the deadline | final, alert |
+| `SUBMITTING` | Message ID stored, hand-over in progress, refused or unclear | → `HANDED_OVER` |
+| `HANDED_OVER` | The sending endpoint answered with an accepted status code ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]), or the element was pushed to the Redis out list ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); no further feedback | final |
+| `FAILED` | A replacement that was not handed over before the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) | final, alert |
 
 * **No leader.** Every instance runs the same worker loop (default every minute):
   1. Claim one due run: `UPDATE rc_run SET lease_owner = ?, lease_until = now + lease WHERE id = ? AND state IN (...) AND (lease_until IS NULL OR lease_until < now) AND (next_attempt_dt IS NULL OR next_attempt_dt <= now)`; exactly one instance gets 1 affected row.
@@ -34,7 +32,7 @@ Status: Proposed
   3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
 * An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
   * `PLANNED` → building again only creates another stored report (insert-only storage) - acceptable, the UI shows the latest.
-  * `SUBMITTING` → status check first ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]); in Redis mode push again with the same message ID ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
+  * `SUBMITTING` → send or push again with the same message ID; a second transmission of the identical report is accepted ([[ADR 0009|ADR-0009-Transmission-via-HTTP]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
 * The instance ID (`lease_owner`) is configurable and defaults to host name plus a random suffix created at start.
 * Operator actions in the UI (start a run for a period, release a held run, new generation after `INVALID` / `FAILED` / for a replacement) only insert or update rows; the worker does the work.
 
@@ -47,4 +45,5 @@ Status: Proposed
 ## Consequences
 
 * The monthly trigger is just "insert the runs of the previous month", idempotent through the unique key; it can run on every instance.
-* The lease length must be longer than the longest step (report creation for a large month, the synchronous AS4 send in phoss AP); default 10 minutes, extended while a step runs.
+* The lease length must be longer than the longest step (report creation for a large month, a synchronous AS4 send in the AP); default 10 minutes, extended while a step runs.
+* There is no status polling: the collector's knowledge of a report ends at `HANDED_OVER` (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q13).

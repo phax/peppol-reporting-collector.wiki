@@ -5,7 +5,7 @@ Status: Proposed
 ## Context
 
 * Envelope, submission response and item carry independent `version` fields, all `1` in peppol-reporting 5.0.0; reading another version throws `IllegalArgumentException`.
-* The owner expects changes of the Peppol Reporting requirements after the MLS outcome from OpenPeppol, which will lead to a new `PeppolReportingItem` JSON version.
+* The owner expects changes of the Peppol Reporting requirements after the MLS outcome from OpenPeppol, which will lead to a new `PeppolReportingItem` JSON version. No timeline is known; v1 supports item version 1 only (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q15: "v1 for now").
 * APs and collector are upgraded independently (discussion: "check compatibility between supported API/envelope and item JSON versions rather than require identical application versions"; owner: "a strategy needs to be definable how to deal with old data layouts").
 * TSR 1.0 and EUSR 1.1 are fixed by the report types of peppol-reporting-support (`EPeppolReportType`: `tsr10`, `eusr11`).
 

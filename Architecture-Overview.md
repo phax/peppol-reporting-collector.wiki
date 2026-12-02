@@ -10,7 +10,7 @@ The collector therefore:
 1. receives the raw `PeppolReportingItem` objects from every AP through a REST API,
 2. stores them deduplicated in its own database,
 3. creates, validates and stores the TSR and EUSR once a month, within the Peppol deadline (day 15 of the following month),
-4. hands them to a phoss AP for the AS4 transmission to OpenPeppol and tracks the outcome.
+4. hands them over for the AS4 transmission to OpenPeppol: to the HTTP API of an AP (phoss AP or another one) or into a Redis list; delivery is the job of the AP.
 
 The collector never reads the database of an AP; every AP pushes its items actively (discussion [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19)).
 
@@ -23,12 +23,12 @@ The collector never reads the database of an AP; every AP pushes its items activ
 | Source AP | Creates one reporting item per transaction and submits it immediately; its own report creation and sending is switched off | HTTP: peppol-reporting `peppol-reporting-backend-httpclient` (backend ID `httpclient`), selected with `peppol.reporting.backend=httpclient`; Redis: a Redis list backend ([[Upstream Tasks\|Upstream-Tasks]] U10); in phoss AP also `peppol.reporting.schedule.enabled=false` |
 | Redis (optional) | Transport only: per-source ingest lists, rejected lists, out list for reports | [[ADR 0014\|ADR-0014-Redis-Ingestion]], [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] |
 | Report consumer (Redis mode) | Takes reports from the out list and sends them; no feedback to the collector | outside the collector |
-| Collector | Receives, checks and stores items; creates, validates, stores and hands over TSR / EUSR; tracks the delivery | this project |
-| Sending phoss AP | Sends the prepared report via AS4, retries, tracks the transmission | phoss AP outbound REST API (`/api/outbound/submit/...`, `/api/outbound/status/{sbdhInstanceID}`) |
+| Collector | Receives, checks and stores items; creates, validates, stores and hands over TSR / EUSR | this project |
+| Sending AP | Sends the prepared report via AS4, retries, tracks the transmission | Any HTTP API, configured by method, URL template, headers and body with or without SBDH ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]); for phoss AP `/api/outbound/submit/...` or `/api/outbound/submit-sbd` |
 | OpenPeppol | Receives the reports | Participant `9925:be0848934496` (`CPeppolReporting.OPENPEPPOL_PARTICIPANT_ID`) |
 | Operator | Manages sources and users, watches runs, triggers replacements | Web UI |
 
-The sending phoss AP may also be one of the source APs; it then submits its own items to the collector like every other source.
+The sending AP may also be one of the source APs; it then submits its own items to the collector like every other source.
 
 ## Flows
 
@@ -40,7 +40,7 @@ Details: [[Ingest API|Ingest-API]], [[ADR 0004|ADR-0004-Ingest-API]], [[ADR 0006
 
 ### Redis channel (optional)
 
-Items can also arrive through Redis lists (`RPUSH` by the AP, `BLPOP` by the collector), and the reports can be handed off into a Redis list (`LPUSH`) instead of being submitted to phoss AP.
+Items can also arrive through Redis lists (`RPUSH` by the AP, `BLPOP` by the collector), and the reports can be handed off into a Redis list (`LPUSH`) instead of being sent to the HTTP API.
 
 ![Redis flows](images/redis-flows.png)
 
@@ -52,7 +52,7 @@ Details: [[ADR 0014|ADR-0014-Redis-Ingestion]], [[ADR 0015|ADR-0015-Redis-Report
 
 ![Run states](images/run-states.png)
 
-Details: [[ADR 0009|ADR-0009-Transmission-via-phoss-AP]], [[ADR 0010|ADR-0010-Reporting-Runs-and-HA]], [[ADR 0011|ADR-0011-Schedule-and-Late-Items]].
+Details: [[ADR 0009|ADR-0009-Transmission-via-HTTP]], [[ADR 0010|ADR-0010-Reporting-Runs-and-HA]], [[ADR 0011|ADR-0011-Schedule-and-Late-Items]].
 
 ## Layers
 
@@ -99,8 +99,8 @@ Docker image name: `peppol-reporting-collector` (proposed).
 * **No partial batches.** An envelope is stored completely or not at all ([[ADR 0004\|ADR-0004-Ingest-API]]).
 * **Every instance is equal.** There is no leader: ingest works on any instance, runs are claimed with a database lease ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]).
 * **No invalid report leaves the collector.** A report that fails the Schematron is stored (as peppol-reporting-support does) but never sent.
-* **Secrets** (API tokens, phoss AP token, database passwords) only via configuration or as hashes in the database; never in the UI after creation, never in the log.
-* **Personal data.** End user IDs are stored for the EUSR deduplication only; the UI shows counts, not end user IDs; items are deleted 13 months (configurable) after the reports of their period were delivered ([[ADR 0006|ADR-0006-Item-Storage]]).
+* **Secrets** (API tokens, headers of the sending API, database passwords) only via configuration or as hashes in the database; never in the UI after creation, never in the log.
+* **Personal data.** End user IDs are stored for the EUSR deduplication only; the UI shows counts, not end user IDs; items are deleted 13 months (configurable) after the reports of their period were handed over ([[ADR 0006|ADR-0006-Item-Storage]]).
 
 ![High availability](images/ha-topology.png)
 
@@ -116,7 +116,7 @@ Single Maven module `peppol-reporting-collector` (groupId `com.helger.peppol`, p
 | `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
 | `...run` | Run DB manager, scheduler, worker, state machine |
 | `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
-| `...phossap` | phoss AP client (submit, status), `IPeppolReportSenderCallback` implementation |
+| `...transmission` | Configurable HTTP sender (URL template, headers, optional SBDH), `IPeppolReportSenderCallback` implementation |
 | `...redis` | Redis client, ingest consumer, Redis `IPeppolReportSenderCallback` implementation |
 | `...db` | Store interfaces (sources, items, runs); `...db.jdbc` with Flyway and the PostgreSQL / MySQL statements, `...db.mongodb` with the collections and indexes |
 | `...ui.pub` / `...ui.secure` | Pages and menu |

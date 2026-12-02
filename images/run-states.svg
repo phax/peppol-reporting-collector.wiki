@@ -1,60 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="520" viewBox="0 0 1040 520" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="480" viewBox="0 0 1040 480" font-family="Helvetica, Arial, sans-serif">
   <style>text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
     </marker>
   </defs>
-  <rect width="1040" height="520" fill="#fff"/>
+  <rect width="1040" height="480" fill="#fff"/>
   <text x="520" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">States of a reporting run (one per period, report type and generation)</text>
 
   <g font-size="13" font-weight="bold" text-anchor="middle">
     <rect x="30" y="160" width="130" height="50" rx="25" fill="#f3f3f3" stroke="#555"/><text x="95" y="190">PLANNED</text>
     <rect x="230" y="160" width="130" height="50" rx="25" fill="#e8f1fb" stroke="#2b6cb0"/><text x="295" y="190">CREATED</text>
     <rect x="430" y="160" width="140" height="50" rx="25" fill="#e8f1fb" stroke="#2b6cb0"/><text x="500" y="190">SUBMITTING</text>
-    <rect x="640" y="160" width="140" height="50" rx="25" fill="#e8f1fb" stroke="#2b6cb0"/><text x="710" y="190">SUBMITTED</text>
-    <rect x="860" y="100" width="150" height="50" rx="25" fill="#eaf6ea" stroke="#2f855a" stroke-width="2"/><text x="935" y="130">DELIVERED</text>
-    <rect x="860" y="230" width="150" height="50" rx="25" fill="#fde8e8" stroke="#c53030" stroke-width="2"/><text x="935" y="260">FAILED</text>
+    <rect x="700" y="160" width="170" height="50" rx="25" fill="#eaf6ea" stroke="#2f855a" stroke-width="2"/><text x="785" y="190">HANDED_OVER</text>
     <rect x="230" y="320" width="130" height="50" rx="25" fill="#fde8e8" stroke="#c53030" stroke-width="2"/><text x="295" y="350">INVALID</text>
-    <rect x="640" y="300" width="160" height="50" rx="25" fill="#eaf6ea" stroke="#2f855a" stroke-width="2" stroke-dasharray="6,3"/><text x="720" y="330">HANDED_OVER</text>
+    <rect x="460" y="320" width="130" height="50" rx="25" fill="#fde8e8" stroke="#c53030" stroke-width="2"/><text x="525" y="350">FAILED</text>
   </g>
 
   <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#a)">
     <line x1="160" y1="185" x2="228" y2="185"/>
     <line x1="360" y1="185" x2="428" y2="185"/>
-    <line x1="570" y1="185" x2="638" y2="185"/>
-    <path d="M780,175 C820,160 830,130 858,127"/>
-    <path d="M780,195 C820,210 830,250 858,253"/>
+    <line x1="570" y1="185" x2="698" y2="185"/>
     <line x1="295" y1="210" x2="295" y2="318"/>
     <path d="M470,160 C460,110 540,110 530,158"/>
-    <path d="M520,210 C540,290 590,322 638,324"/>
+    <path d="M345,207 C390,250 430,300 470,322"/>
+    <line x1="525" y1="210" x2="525" y2="318"/>
   </g>
   <g stroke="#2b6cb0" stroke-width="1.5" stroke-dasharray="6,4" fill="none" marker-end="url(#a)">
-    <path d="M935,280 L935,465 Q935,475 925,475 L80,475 Q70,475 70,465 L70,214"/>
+    <path d="M525,370 L525,425 Q525,435 515,435 L80,435 Q70,435 70,425 L70,214"/>
     <path d="M230,345 C140,345 115,300 115,214"/>
   </g>
 
   <g font-size="11.5" fill="#222">
     <text x="163" y="176">build,</text>
     <text x="163" y="203">valid, stored</text>
-    <text x="366" y="176">SBDH ID</text>
-    <text x="366" y="203">saved</text>
-    <text x="574" y="176">AP answered</text>
-    <text x="574" y="203">200 / 422</text>
-    <text x="790" y="116">status sent</text>
-    <text x="870" y="300">rejected /</text>
-    <text x="870" y="315">permanently_failed</text>
-    <text x="303" y="262">Schematron errors</text>
-    <text x="556" y="240">Redis mode:</text>
-    <text x="556" y="255">LPUSH done</text>
-    <text x="420" y="92">crash or timeout: GET status,</text>
-    <text x="420" y="106">404 → submit again with same ID</text>
-    <text x="330" y="498" fill="#2b6cb0">operator: "new generation" (replacement or retry after a fix)</text>
+    <text x="366" y="176">message</text>
+    <text x="366" y="203">ID saved</text>
+    <text x="580" y="176">accepted status code</text>
+    <text x="580" y="203">or LPUSH done</text>
+    <text x="287" y="262" text-anchor="end">Schematron errors</text>
+    <text x="535" y="250">replacement not</text>
+    <text x="535" y="265">handed over by</text>
+    <text x="535" y="280">the deadline</text>
+    <text x="400" y="88">refused, timeout or crash:</text>
+    <text x="400" y="102">send again with the same message ID</text>
+    <text x="250" y="458" fill="#2b6cb0">operator: "new generation" (replacement or retry after a fix)</text>
   </g>
   <g font-size="11" fill="#555">
-    <text x="420" y="400">Every transition is a conditional UPDATE</text>
-    <text x="420" y="415">by the instance that holds the lease.</text>
-    <text x="420" y="430">Mode "create only" stops at CREATED</text>
-    <text x="420" y="445">until an operator releases the run.</text>
+    <text x="680" y="290">Every transition is a conditional update</text>
+    <text x="680" y="305">by the instance that holds the lease.</text>
+    <text x="680" y="325">Mode "create only" stops at CREATED</text>
+    <text x="680" y="340">until an operator releases the run.</text>
+    <text x="680" y="360">No status polling after HANDED_OVER:</text>
+    <text x="680" y="375">delivery is the job of the AP.</text>
   </g>
 </svg>
