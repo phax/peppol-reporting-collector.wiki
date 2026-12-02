@@ -9,7 +9,7 @@ The collector therefore:
 
 1. receives the raw `PeppolReportingItem` objects from every AP through a REST API,
 2. stores them deduplicated in its own database,
-3. creates, validates and stores the TSR and EUSR once a month,
+3. creates, validates and stores the TSR and EUSR once a month, within the Peppol deadline (day 15 of the following month),
 4. hands them to a phoss AP for the AS4 transmission to OpenPeppol and tracks the outcome.
 
 The collector never reads the database of an AP; every AP pushes its items actively (discussion [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19)).
@@ -63,8 +63,8 @@ Details: [[ADR 0009|ADR-0009-Transmission-via-phoss-AP]], [[ADR 0010|ADR-0010-Re
 | REST | Ingest API, `/ping`, `/ready` | Spring MVC (`@RestController`, as in phoss AP) |
 | Service | Item validation and deduplication, run scheduler and worker, phoss AP client | own code |
 | Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.0 (`peppol-reporting-api`, `peppol-reporting`) |
-| Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.5.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL`) |
-| Persistence | Items, sources, runs | ph-db (`ph-db-jdbc`), Flyway ([[ADR 0007\|ADR-0007-Database-Access]]) |
+| Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.5.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL` or `PeppolReportStorageMongoDB`) |
+| Persistence | Items, sources, runs | PostgreSQL / MySQL: ph-db (`ph-db-jdbc`), Flyway; MongoDB: `mongodb-driver-sync` ([[ADR 0007\|ADR-0007-Database-Access]]) |
 | HTTP client | Calls to phoss AP | ph-httpclient |
 | Redis | Ingest consumer (`BLPOP`), report hand-off (`LPUSH`) | Jedis (`RedisClient`) |
 | Host | Configuration, lifecycle, scheduling, packaging | Spring Boot, ph-config, Java 21 |
@@ -87,6 +87,7 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | peppol-reporting | 5.0.0 |
 | peppol-ap-support (`peppol-reporting-support`) | 2.5.0 |
 | Flyway | 13.13.0 |
+| MongoDB Java driver (`mongodb-driver-sync`) | 5.15.0 (as `peppol-reporting-backend-mongodb`) |
 | Jedis | 8.1.0 (as `peppol-reporting-backend-redis`) |
 
 Docker image name: `peppol-reporting-collector` (proposed).
@@ -117,7 +118,7 @@ Single Maven module `peppol-reporting-collector` (groupId `com.helger.peppol`, p
 | `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
 | `...phossap` | phoss AP client (submit, status), `IPeppolReportSenderCallback` implementation |
 | `...redis` | Redis client, ingest consumer, Redis `IPeppolReportSenderCallback` implementation |
-| `...db` | Flyway, JDBC configuration |
+| `...db` | Store interfaces (sources, items, runs); `...db.jdbc` with Flyway and the PostgreSQL / MySQL statements, `...db.mongodb` with the collections and indexes |
 | `...ui.pub` / `...ui.secure` | Pages and menu |
 | `...servlet` | Web app listener and servlet registration ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 

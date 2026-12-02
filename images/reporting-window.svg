@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="420" viewBox="0 0 1040 420" font-family="Helvetica, Arial, sans-serif">
+  <style>text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style>
+  <rect width="1040" height="420" fill="#fff"/>
+  <text x="520" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Reporting window for the period "month M" (all times UTC)</text>
+
+  <!-- Bands -->
+  <rect x="80" y="60" width="840" height="36" rx="5" fill="#eaf6ea" stroke="#2f855a"/>
+  <text x="500" y="83" text-anchor="middle" font-size="13" fill="#22543d">Statistics Report Submitting Period: day 1 to day 15 of month M+1 - every TSR and EUSR MUST be received in it</text>
+
+  <rect x="206" y="108" width="714" height="36" rx="5" fill="#fff7e6" stroke="#c05621"/>
+  <text x="563" y="131" text-anchor="middle" font-size="13" fill="#7b341e">Replacements (generation 2, 3, ...) allowed - OpenPeppol processes only the latest received report</text>
+
+  <rect x="920" y="60" width="100" height="84" rx="5" fill="#f3f3f3" stroke="#999" stroke-dasharray="4 3"/>
+  <text x="970" y="92" text-anchor="middle" font-size="12" fill="#555">not processed</text>
+  <text x="970" y="110" text-anchor="middle" font-size="12" fill="#555">by OpenPeppol;</text>
+  <text x="970" y="128" text-anchor="middle" font-size="12" fill="#555">no replacements</text>
+
+  <!-- Deadline -->
+  <line x1="920" y1="52" x2="920" y2="236" stroke="#c53030" stroke-width="2.5"/>
+  <text x="914" y="166" text-anchor="end" font-size="12" font-weight="bold" fill="#c53030">deadline: end of day 15</text>
+
+  <!-- Axis -->
+  <line x1="40" y1="200" x2="1020" y2="200" stroke="#333" stroke-width="1.6"/>
+  <text x="40" y="188" font-size="12" fill="#444">month M</text>
+  <text x="80" y="226" text-anchor="middle" font-size="11" fill="#444">day 1, 00:00</text>
+  <g stroke="#333">
+    <line x1="80" y1="194" x2="80" y2="206"/><line x1="136" y1="194" x2="136" y2="206"/><line x1="192" y1="194" x2="192" y2="206"/>
+    <line x1="248" y1="194" x2="248" y2="206"/><line x1="304" y1="194" x2="304" y2="206"/><line x1="360" y1="194" x2="360" y2="206"/>
+    <line x1="416" y1="194" x2="416" y2="206"/><line x1="472" y1="194" x2="472" y2="206"/><line x1="528" y1="194" x2="528" y2="206"/>
+    <line x1="584" y1="194" x2="584" y2="206"/><line x1="640" y1="194" x2="640" y2="206"/><line x1="696" y1="194" x2="696" y2="206"/>
+    <line x1="752" y1="194" x2="752" y2="206"/><line x1="808" y1="194" x2="808" y2="206"/><line x1="864" y1="194" x2="864" y2="206"/>
+    <line x1="920" y1="194" x2="920" y2="206"/><line x1="976" y1="194" x2="976" y2="206"/>
+  </g>
+  <g font-size="11" fill="#222" text-anchor="middle">
+    <text x="108" y="188">1</text><text x="164" y="188">2</text><text x="220" y="188">3</text><text x="276" y="188">4</text>
+    <text x="332" y="188">5</text><text x="388" y="188">6</text><text x="444" y="188">7</text><text x="500" y="188">8</text>
+    <text x="556" y="188">9</text><text x="612" y="188">10</text><text x="668" y="188">11</text><text x="724" y="188">12</text>
+    <text x="780" y="188">13</text><text x="836" y="188">14</text><text x="892" y="188">15</text><text x="948" y="188">16</text>
+  </g>
+  <text x="1020" y="226" text-anchor="end" font-size="11" fill="#444">day of month M+1</text>
+
+  <!-- Events -->
+  <line x1="206" y1="206" x2="206" y2="262" stroke="#2b6cb0" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="206" cy="200" r="6" fill="#2b6cb0"/>
+  <rect x="120" y="262" width="330" height="54" rx="6" fill="#ebf4ff" stroke="#2b6cb0"/>
+  <text x="285" y="284" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a4365">Day 3, 06:07 - regular run (default)</text>
+  <text x="285" y="303" text-anchor="middle" font-size="12" fill="#2a4365">TSR + EUSR, generation 1, items stored by then</text>
+
+  <line x1="668" y1="206" x2="668" y2="262" stroke="#b7791f" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <circle cx="668" cy="200" r="6" fill="#b7791f"/>
+  <rect x="548" y="262" width="240" height="54" rx="6" fill="#fffbea" stroke="#b7791f"/>
+  <text x="668" y="284" text-anchor="middle" font-size="13" font-weight="bold" fill="#744210">Day 11 - OpenPeppol reminder</text>
+  <text x="668" y="303" text-anchor="middle" font-size="12" fill="#744210">mail if a report is missing</text>
+
+  <line x1="920" y1="236" x2="920" y2="336" stroke="#c53030" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <rect x="780" y="336" width="240" height="54" rx="6" fill="#fff5f5" stroke="#c53030"/>
+  <text x="900" y="358" text-anchor="middle" font-size="13" font-weight="bold" fill="#9b2c2c">Day 16 - non-compliance mail</text>
+  <text x="900" y="377" text-anchor="middle" font-size="12" fill="#9b2c2c">if a report was not received</text>
+
+  <text x="40" y="350" font-size="12" fill="#444">Collector: a new generation is only submitted when the previous generation</text>
+  <text x="40" y="368" font-size="12" fill="#444">of the same report type has reached a final state, so the latest report wins.</text>
+  <text x="40" y="396" font-size="11" fill="#777">Sources: Peppol Reporting SP Operational Guideline v1.0.2, chapters 2.1 / 2.2; TSR and EUSR specification, section 2.2.3</text>
+</svg>

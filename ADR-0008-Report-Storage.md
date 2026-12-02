@@ -15,16 +15,18 @@ Status: Accepted (owner request, 2026-12-02: "use peppol-ap-support for the stor
 
 ## Decision
 
-* The collector stores every created report and every sending report through `PeppolReportingSupport` with `PeppolReportStorageSQL` in the collector database, schema `report` (the same layout as phoss AP).
+* The collector stores every created report and every sending report through `PeppolReportingSupport` in the store of the deployment ([[ADR 0007|ADR-0007-Database-Access]]):
+  * PostgreSQL / MySQL: `PeppolReportStorageSQL` in the collector database, schema `report` (the same layout as phoss AP);
+  * MongoDB: `PeppolReportStorageMongoDB` in the collector database, collections `peppol-reports` and `peppol-reporting-sending-reports`.
 * The run state ([[ADR 0010|ADR-0010-Reporting-Runs-and-HA]]) is kept separately in `rc_run`, because the storage has no keys, no status and no read API.
 * The validation result returned by `validateAndStorePeppolTSR10` / `validateAndStorePeppolEUSR11` decides between the states `CREATED` and `INVALID`.
 * The transmission goes through `sendPeppolReport` with an `IPeppolReportSenderCallback` that calls phoss AP ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]), so the sending report is stored the standard way.
-* MongoDB and file storage are not offered in v1.
+* File storage is not offered in v1.
 
 ## Consequences
 
 * Gaps that are fixed upstream rather than worked around ([[Upstream Tasks|Upstream-Tasks]]):
   * U3: read access to stored reports (list per period, read XML) for the UI and for linking a run to its report.
   * U4: `PeppolReportData.getAsMicroElement` / `PeppolReportSendingReportData.getAsMicroElement` write the month as a second `ReportType` element instead of `ReportMonth` (affects only the file storage).
-  * U5: `PeppolReportStorageSQL` throws `IllegalStateException` instead of returning `FAILURE`; the collector catches it until then.
-* Until U3 is available, the UI reads the two tables directly in read-only mode (documented as a temporary measure).
+  * U5: `PeppolReportStorageSQL` (and `PeppolReportStorageMongoDB` for an unacknowledged insert) throws `IllegalStateException` instead of returning `FAILURE`; the collector catches it until then.
+* Until U3 is available, the UI reads the two tables / collections directly in read-only mode (documented as a temporary measure).

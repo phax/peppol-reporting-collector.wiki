@@ -1,15 +1,16 @@
 # Data Model
 
-Status: Proposed ([[ADR 0006|ADR-0006-Item-Storage]], [[ADR 0007|ADR-0007-Database-Access]], [[ADR 0008|ADR-0008-Report-Storage]], [[ADR 0010|ADR-0010-Reporting-Runs-and-HA]])
+Status: Proposed, the set of stores is decided ([[ADR 0006|ADR-0006-Item-Storage]], [[ADR 0007|ADR-0007-Database-Access]], [[ADR 0008|ADR-0008-Report-Storage]], [[ADR 0010|ADR-0010-Reporting-Runs-and-HA]])
 
-One database, two schemas:
+A deployment uses one store: PostgreSQL, MySQL or MongoDB ([[ADR 0007|ADR-0007-Database-Access]]).
 
-| Schema (proposed) | Owner | Tables | Migration |
-|-------------------|-------|--------|-----------|
-| `collector` | this project | `rc_source`, `rc_item`, `rc_run` | Flyway, scripts in `db/collector-<dbtype>/` |
-| `report` | peppol-reporting-support | `peppol_report`, `peppol_sending_report` | Flyway of peppol-reporting-support (`db/peppol-report-<dbtype>/`), own history table |
+| Store | Collector data | Report storage (peppol-reporting-support) | Schema management |
+|-------|----------------|--------------------------------------------|-------------------|
+| PostgreSQL, MySQL | schema `collector`: tables `rc_source`, `rc_item`, `rc_run` | schema `report`: tables `peppol_report`, `peppol_sending_report` | Flyway, scripts in `db/collector-<dbtype>/`; peppol-reporting-support runs its own Flyway (`db/peppol-report-<dbtype>/`), own history tables |
+| MongoDB (replica set) | collections `rc_source`, `rc_item`, `rc_run`, `rc_schema` | collections `peppol-reports`, `peppol-reporting-sending-reports` | Index creation on start, schema version in `rc_schema` |
 
 Column types below are given for PostgreSQL; the MySQL scripts use the equivalent types.
+In MongoDB every row is a document with the same field names (`timestamp` → BSON date, `id` → `_id` as `ObjectId`); the constraints become the indexes listed [below](Data-Model#mongodb).
 The UI user data (users, roles, user groups, audit) is stored by ph-oton under `global.datapath`, as in phorm-uploader.
 
 With the Redis channel, Redis only holds data in transit - the lists `peppol:collector:in:<source ID>`, `peppol:collector:rejected:<source ID>` and `peppol:collector:out` ([[ADR 0014|ADR-0014-Redis-Ingestion]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]); the database stays the only system of record.
@@ -76,6 +77,20 @@ Constraints and indexes:
 | `created_by` | `varchar(64)` | `scheduler` or the UI user ID |
 
 Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - creating the runs of a month is idempotent, no matter how many instances try.
+
+## MongoDB
+
+| Collection | Unique indexes | Other indexes |
+|------------|----------------|---------------|
+| `rc_source` | `{source_id: 1}`, `{token_hash: 1}` | - |
+| `rc_item` | `{source_id: 1, item_id: 1}` | `{exchangedt: 1}`, `{received_dt: 1}` |
+| `rc_run` | `{period_year: 1, period_month: 1, report_type: 1, generation: 1}` | `{state: 1, next_attempt_dt: 1}` for the worker claim |
+| `rc_schema` | - | one document with the schema version |
+
+* The duplicate-skipping insert is an `updateOne` with `$setOnInsert` and `upsert` inside a transaction ([[ADR 0006|ADR-0006-Item-Storage]]).
+* The lease claim is a `findOneAndUpdate` with the same conditions as the SQL `UPDATE` ([[ADR 0010|ADR-0010-Reporting-Runs-and-HA]]).
+
+## Reports
 
 The report XML and the sending report are **not** in `rc_run`; they are stored by peppol-reporting-support in the `report` schema.
 Linking a run to its stored report needs a read API in peppol-reporting-support ([[Upstream Tasks|Upstream-Tasks]] U3).

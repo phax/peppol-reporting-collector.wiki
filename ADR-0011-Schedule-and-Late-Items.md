@@ -1,25 +1,35 @@
-# ADR 0011 - Schedule, completeness and late items
+# ADR 0011 - Schedule, deadline, replacements and late items
 
-Status: Proposed - depends on the Peppol Reporting rules for deadlines and replacement reports ([[Open Questions|Open-Questions]] Q2, Q3)
+Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]] Q2: "same rules, but use day 3 by default to share the load"; Q3: replacements "yes, during the regular period"); the details below are proposed
 
 ## Context
 
+* **Peppol rules** (read on 2026-12-02):
+  * SP Operational Guideline v1.0.2 (15.01.2024), chapter 2.1: "The Reporting Period is set at 1 month. Every report on a month MUST be reported within 15 calendar days of the next month."
+  * Same guideline, chapter 2.2: "On the 11th day the SP will receive a reminder by mail if the EUSR and/or the TSR is not yet received. On the 16th day the SP will receive a mail regarding non-compliance if the EUSR and/or the TSR was not received."
+  * TSR and EUSR specification, section 2.2.3: if the report of one SP "is received multiple times for one Reporting Period, only the latest received document will be processed", and reports "received after the deadline (=the end of the Statistics Report Submitting Period) WILL NOT be processed". The report MUST be sent even if there were no transactions.
+  * Section 2.2.1: a Reporting Period starts at 00:00:00 UTC of the first day and ends at 23:59:59 UTC of the last day. The guideline gives no time zone for the deadline.
 * phoss AP creates and sends the reports of the previous month by cron: `peppol.reporting.schedule.day-of-month` (default 2, the code allows 1 to 15), `.hour` (default 6), `.minute` (default 7).
 * Items arrive with a delay: the httpclient backend retries only a few times (default 5 attempts, back-off from 1 s up to at most 1 min) and then reports the failure to the AP; an AP that is down, or an inbound transaction that waits for the C4 country code, can deliver much later.
 * The collector cannot know whether an AP had no transactions or did not deliver - the protocol has no heartbeat.
-* In the discussion: "include records received before report generation; late records could be ignored or included in a replacement report while OpenPeppol's submission window remains open - we should agree on that policy" and "confirm the applicable Peppol rules".
+
+![Reporting window](images/reporting-window.png)
 
 ## Decision
 
-* **Schedule**: same keys and defaults as phoss AP, under `peppol.collector.schedule.*` (day 2, 06:07, server time zone configurable). On that date the runs (TSR, EUSR) of the previous month are created with generation 1.
+* **Schedule**: the same keys and rules as phoss AP, under `peppol.collector.schedule.*`, but **day 3** by default (owner: spreads the load away from the phoss AP default day 2), 06:07, time zone UTC by default, day 1 to 15 allowed. On that date the runs (TSR, EUSR) of the previous month are created with generation 1.
+* **Deadline**: end of day 15 of the following month, 23:59:59 **UTC**. The guideline names no time zone; UTC is used because the reporting periods are defined in UTC. The dashboard shows the deadline of every open period.
 * **Hold mode** (`peppol.collector.schedule.hold=false` by default): when `true`, runs stop at `CREATED` and an operator releases them after checking the reports.
-* **Completeness warning** instead of blocking: before building, the worker checks every enabled source; if a source's `last_submission_dt` is older than `peppol.collector.completeness.max-silence` (default 7 days), the run gets a warning shown on the dashboard and in the log. Optional `peppol.collector.completeness.block=true` keeps the run in `PLANNED` (with retry) until all sources were seen after the end of the period or an operator overrides.
+* **Completeness warning** instead of blocking: before building, the worker checks every enabled source; if a source's `last_submission_dt` is older than `peppol.collector.completeness.max-silence` (default 7 days), the run gets a warning shown on the dashboard and in the log. Optional `peppol.collector.completeness.block=true` keeps the run in `PLANNED` (with retry) until all sources were seen after the end of the period or an operator overrides; from day 11 a blocked run is shown as an error, because OpenPeppol sends its reminder then.
 * **Cut-off**: a run includes every item of the period that is stored when the build starts; `items_until_dt` records the highest `received_dt` included.
-* **Late items**: items of a period whose `received_dt` is after `items_until_dt` of its delivered generation are counted per period and shown on the dashboard. They are never added automatically.
-  An operator can create a new generation (replacement) for the period, which includes everything stored by then.
-* Whether and until when a replacement may be sent is checked against the Peppol Reporting specification before the replacement button is enabled ([[Open Questions|Open-Questions]] Q3).
+* **Late items**: items of a period whose `received_dt` is after `items_until_dt` of its latest generation are counted per period and shown on the dashboard. They are never added automatically.
+* **Replacements** (new generation 2, 3, ...): an operator can create one per report type and period **until the deadline**. It includes everything stored by then, so it is always a complete report, as OpenPeppol only processes the latest one.
+  * After the deadline the UI button is disabled and the worker refuses to submit a replacement (state `FAILED` with reason "deadline passed"); late items remain visible.
+  * A new generation is only submitted when the previous generation of the same report type is in a final state (`DELIVERED`, `FAILED`, `INVALID`, `HANDED_OVER`). Otherwise phoss AP could still retry the older report and deliver it after the newer one, and the older one would win.
+* Sending the regular generation after the deadline (for example after a long phoss AP outage) is an open point ([[Open Questions|Open-Questions]] Q21).
 
 ## Consequences
 
-* Default behaviour equals a single phoss AP: one report per month, built on day 2.
-* The operator is told about silent sources and late items instead of a hidden partial report.
+* With day 3 there are 12 days left for retries, held runs and replacements before the deadline.
+* The operator is told about silent sources, late items and the deadline instead of getting a hidden partial report.
+* In Redis mode the hand-off is final immediately; the consumer must keep the order of the out list so that the latest generation is also sent last ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).

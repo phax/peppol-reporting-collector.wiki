@@ -15,14 +15,14 @@
 | Who sends | A phoss AP (default), or any consumer of a Redis list |
 | Redis ingestion | Redis lists, the collector takes elements with `BLPOP` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
 | Redis report hand-off | `LPUSH` into a list, hand-off only, no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); Redis has no `BLPUSH` command |
+| Q1: item storage | Own table / collection layout, on PostgreSQL, MySQL and MongoDB ([[ADR 0006\|ADR-0006-Item-Storage]], [[ADR 0007\|ADR-0007-Database-Access]]) |
+| Q2: schedule and deadline | Same rules as phoss AP (day 1 to 15), default **day 3** to spread the load; deadline end of day 15 of the following month, taken as UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
+| Q3: replacement reports | Allowed during the regular submitting period, i.e. until the deadline; OpenPeppol processes only the latest received report ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 
 ## Open
 
 | # | Question | Impact | Current assumption |
 |---|----------|--------|--------------------|
-| Q1 | Own item table in the collector, or extend `peppol-reporting-backend-sql` (item ID, source ID, unique key, duplicate signal in the SPI)? The task list in the discussion says "persist via the existing reporting backends". | [[ADR 0006\|ADR-0006-Item-Storage]] | Own table `rc_item` with the same columns; moving to the backend later stays possible |
-| Q2 | What is the deadline for TSR / EUSR in the Peppol Reporting specification, and is day 2 of the month the right default? phoss AP limits the day to 1 to 15. | [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]] | Same defaults as phoss AP |
-| Q3 | Are replacement reports for a period allowed, and until when? | Replacement button, late items | Possible as a "new generation", button disabled until confirmed |
 | Q4 | One token per source (proposed) or one token per deployment as in phorm / phoss AP? | [[ADR 0005\|ADR-0005-Authentication]] | One per source, created in the UI |
 | Q5 | Receiver of the reports on the test network: `9915:helger` (as phoss AP) or configurable only? | [[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]] | Configurable, default as phoss AP |
 | Q6 | How long must the raw items (with end user IDs) and the reports be kept? | Retention job, data protection | Items: until the period is `DELIVERED` plus a configurable time (default 13 months); reports: forever |
@@ -40,3 +40,4 @@
 | Q18 | Which component pushes to Redis on the AP side: a new backend in peppol-reporting (U10), or something phoss AP specific? | Source APs | New backend in peppol-reporting, usable by every AP |
 | Q19 | Format of the send request in the out list (field names, payload as plain XML string or Base64)? Does a consumer exist already that dictates it? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | JSON version 1 as proposed, XML as string |
 | Q20 | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; is "the consumer ignores a known message ID" an acceptable contract? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | Yes |
+| Q21 | A regular report (generation 1) that could not be sent before the deadline, e.g. after a long phoss AP outage: still send it after day 15 (OpenPeppol "WILL NOT" process it), or stop and only alert? | [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]] | Still send it and mark the run as late, so that the transmission is on record |

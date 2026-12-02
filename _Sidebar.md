@@ -19,7 +19,7 @@
   * [[0008 Report storage|ADR-0008-Report-Storage]]
   * [[0009 Transmission via phoss AP|ADR-0009-Transmission-via-phoss-AP]]
   * [[0010 Reporting runs and HA|ADR-0010-Reporting-Runs-and-HA]]
-  * [[0011 Schedule and late items|ADR-0011-Schedule-and-Late-Items]]
+  * [[0011 Schedule, deadline, replacements|ADR-0011-Schedule-and-Late-Items]]
   * [[0012 Format versions|ADR-0012-Format-Versions]]
   * [[0013 Configuration|ADR-0013-Configuration]]
   * [[0014 Redis ingestion|ADR-0014-Redis-Ingestion]]

@@ -19,7 +19,7 @@ Secrets are only read from configuration and never shown in the UI or written to
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `peppol.collector.seatid` | none, mandatory | Seat ID of the reporting service provider, e.g. `POP000123` ([[ADR 0003\|ADR-0003-One-Seat-ID-per-Deployment]]) |
-| `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports (phoss AP: `peppol.owner.countrycode`) |
+| `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports: the country where the reporting service provider is domiciled (SP Operational Guideline 6.3; phoss AP: `peppol.owner.countrycode`) |
 | `peppol.collector.network` | `test` | `production` or `test`; selects the default receiver |
 | `peppol.collector.receiver` | `9925:be0848934496` on production, `9915:helger` on test | Receiver participant of the reports (phoss AP uses the same defaults) |
 | `peppol.collector.instance-id` | host name + random suffix | Lease owner name ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
@@ -52,18 +52,20 @@ Needed when the Redis ingestion or the Redis transmission mode is on. Client: Je
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.jdbc.database-type` | none | `postgresql` or `mysql` |
+| `peppol.collector.database-type` | none, mandatory | `postgresql`, `mysql` or `mongodb` ([[ADR 0007\|ADR-0007-Database-Access]]) |
 | `peppol.collector.jdbc.url` / `.user` / `.password` / `.schema` | none / none / none / `collector` | Connection of the collector tables |
-| `peppol.collector.flyway.enabled` | `true` | Run the migration on start |
+| `peppol.collector.flyway.enabled` | `true` | Run the migration on start (PostgreSQL / MySQL) |
 | `peppol.collector.flyway.history-table` | `flyway_schema_history_collector` | Own history table |
-| `peppol.report.jdbc.*`, `peppol.report.flyway.*` | the `peppol.collector.jdbc.*` connection, schema `report` | Keys of peppol-reporting-support for the report storage ([[ADR 0008\|ADR-0008-Report-Storage]]) |
+| `peppol.report.jdbc.*`, `peppol.report.flyway.*` | the `peppol.collector.jdbc.*` connection, schema `report` | Keys of peppol-reporting-support for the SQL report storage ([[ADR 0008\|ADR-0008-Report-Storage]]) |
+| `peppol.collector.mongodb.connectionstring` | none, mandatory for `mongodb` | MongoDB connection string; the server must be a replica set |
+| `peppol.collector.mongodb.dbname` | `peppol-reporting-collector` | Database of the collector collections and of the report storage |
 
 ## Schedule and runs
 
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `peppol.collector.schedule.enabled` | `true` | Create the runs of the previous month automatically |
-| `peppol.collector.schedule.day-of-month` | `2` | 1 to 15 (same range as phoss AP) |
+| `peppol.collector.schedule.day-of-month` | `3` | 1 to 15 (same range as phoss AP, which defaults to 2); the deadline is the end of day 15 UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `peppol.collector.schedule.hour` / `.minute` | `6` / `7` | |
 | `peppol.collector.schedule.time-zone` | `UTC` | |
 | `peppol.collector.schedule.hold` | `false` | Stop at `CREATED` until an operator releases the run |

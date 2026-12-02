@@ -4,14 +4,14 @@ Status: Proposed
 
 ## Context
 
-* The collector must run in HA mode (owner, Q5 of the discussion): several instances, one database.
+* The collector must run in HA mode (owner, Q5 of the discussion): several instances, one database (PostgreSQL, MySQL or MongoDB, [[ADR 0007|ADR-0007-Database-Access]]).
 * phoss AP has no lock for its reporting scheduler; it relies on `peppol.reporting.schedule.enabled=true` on exactly one instance. For its other jobs it claims work with conditional `UPDATE ... WHERE status = ... AND next_retry_dt <= ?` and `SELECT ... FOR UPDATE SKIP LOCKED`, without leader election.
 * A report run has several steps with side effects (store report, hand over to phoss AP); an instance can die in between.
 * peppol-reporting-support's storage is insert-only and keeps no status ([[ADR 0008|ADR-0008-Report-Storage]]).
 
 ## Decision
 
-* Every report is a row in `rc_run` ([[Data Model|Data-Model]]), unique by (period, report type, generation). TSR and EUSR are independent runs.
+* Every report is a row (MongoDB: a document) in `rc_run` ([[Data Model|Data-Model]]), unique by (period, report type, generation). TSR and EUSR are independent runs.
 * States and transitions:
 
 ![Run states](images/run-states.png)
@@ -19,16 +19,17 @@ Status: Proposed
 | State | Meaning | Next |
 |-------|---------|------|
 | `PLANNED` | Created by the scheduler or an operator | build → `CREATED` or `INVALID` |
-| `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`) |
+| `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`, and only when the previous generation of the same report type is final, [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `INVALID` | Schematron errors; report stored with `repvalid = false`, never sent | final, alert |
 | `SUBMITTING` | SBDH instance ID / message ID stored, hand-over in progress or unclear | → `SUBMITTED`, or `HANDED_OVER` in Redis mode |
 | `HANDED_OVER` | Redis mode only: pushed to the out list; no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) | final |
 | `SUBMITTED` | phoss AP has the transaction | → `DELIVERED` / `FAILED` |
 | `DELIVERED` | phoss AP status `sent` | final |
-| `FAILED` | phoss AP status `rejected` or `permanently_failed` | final, alert |
+| `FAILED` | phoss AP status `rejected` or `permanently_failed`; or a replacement that was not submitted before the deadline | final, alert |
 
 * **No leader.** Every instance runs the same worker loop (default every minute):
   1. Claim one due run: `UPDATE rc_run SET lease_owner = ?, lease_until = now + lease WHERE id = ? AND state IN (...) AND (lease_until IS NULL OR lease_until < now) AND (next_attempt_dt IS NULL OR next_attempt_dt <= now)`; exactly one instance gets 1 affected row.
+     With MongoDB the same filter and update go into one `findOneAndUpdate` on `rc_run`, which is atomic per document; exactly one instance gets the document back.
   2. Do one step, write the new state with `... WHERE id = ? AND lease_owner = ?`, release or extend the lease.
   3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
 * An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
