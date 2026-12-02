@@ -1,6 +1,6 @@
 # ADR 0005 - One API token per source, ph-oton-security for the UI
 
-Status: Proposed
+Status: Accepted for the token model (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q4: one token "per source"); UI roles proposed
 
 ## Context
 

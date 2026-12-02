@@ -6,7 +6,7 @@
 | [[0002\|ADR-0002-Spring-Boot-and-ph-oton]] | Spring Boot with a ph-oton UI on Java 21 | Accepted |
 | [[0003\|ADR-0003-One-Seat-ID-per-Deployment]] | One Seat ID per deployment, many sources | Accepted |
 | [[0004\|ADR-0004-Ingest-API]] | Ingest API: server side of the peppol-reporting envelope | Proposed |
-| [[0005\|ADR-0005-Authentication]] | One API token per source, ph-oton-security for the UI | Proposed |
+| [[0005\|ADR-0005-Authentication]] | One API token per source, ph-oton-security for the UI | Accepted (token model), roles proposed |
 | [[0006\|ADR-0006-Item-Storage]] | Items in a collector table / collection with a unique key | Accepted |
 | [[0007\|ADR-0007-Database-Access]] | PostgreSQL and MySQL with ph-db and Flyway, MongoDB with the sync driver | Accepted (databases), libraries proposed |
 | [[0008\|ADR-0008-Report-Storage]] | Report storage with peppol-reporting-support | Accepted |

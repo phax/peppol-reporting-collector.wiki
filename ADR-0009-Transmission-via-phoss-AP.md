@@ -43,5 +43,5 @@ This is the default transmission mode (`peppol.collector.transmission.mode=phoss
 ## Consequences
 
 * The sending AP must have sending enabled and know the token; its own reporting is switched off.
-* The test receiver `9915:helger` is phoss AP's choice for the test network; the collector makes the receiver configurable ([[Open Questions|Open-Questions]] Q5).
+* Receiver: `9925:be0848934496` on the production network (fixed by the SP Operational Guideline, chapter 6.3); on the test network `9915:helger` by default, as phoss AP does, and configurable with `peppol.collector.receiver` (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q5).
 * A unique SBDH instance ID per outbound transaction in phoss AP would make the protocol simpler ([[Upstream Tasks|Upstream-Tasks]] U7, optional).

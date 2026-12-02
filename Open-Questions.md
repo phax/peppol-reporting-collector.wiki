@@ -18,13 +18,14 @@
 | Q1: item storage | Own table / collection layout, on PostgreSQL, MySQL and MongoDB ([[ADR 0006\|ADR-0006-Item-Storage]], [[ADR 0007\|ADR-0007-Database-Access]]) |
 | Q2: schedule and deadline | Same rules as phoss AP (day 1 to 15), default **day 3** to spread the load; deadline end of day 15 of the following month, taken as UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q3: replacement reports | Allowed during the regular submitting period, i.e. until the deadline; OpenPeppol processes only the latest received report ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
+| Q4: API tokens | One token per source, created in the UI ([[ADR 0005\|ADR-0005-Authentication]]) |
+| Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) |
+| Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a delivered report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 
 ## Open
 
 | # | Question | Impact | Current assumption |
 |---|----------|--------|--------------------|
-| Q4 | One token per source (proposed) or one token per deployment as in phorm / phoss AP? | [[ADR 0005\|ADR-0005-Authentication]] | One per source, created in the UI |
-| Q5 | Receiver of the reports on the test network: `9915:helger` (as phoss AP) or configurable only? | [[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]] | Configurable, default as phoss AP |
 | Q6 | How long must the raw items (with end user IDs) and the reports be kept? | Retention job, data protection | Items: until the period is `DELIVERED` plus a configurable time (default 13 months); reports: forever |
 | Q7 | Should the collector notify by e-mail or another channel on `INVALID`, `FAILED`, silent sources? | Phase 7 / 8 | Dashboard, log and `/ready` stay green; notification interface as a later extension |
 | Q8 | Items with a document type that is not eligible for reporting: reject or accept and ignore? The client skips them anyway. | [[Ingest API\|Ingest-API]] | Reject with reason |
@@ -40,4 +41,3 @@
 | Q18 | Which component pushes to Redis on the AP side: a new backend in peppol-reporting (U10), or something phoss AP specific? | Source APs | New backend in peppol-reporting, usable by every AP |
 | Q19 | Format of the send request in the out list (field names, payload as plain XML string or Base64)? Does a consumer exist already that dictates it? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | JSON version 1 as proposed, XML as string |
 | Q20 | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; is "the consumer ignores a known message ID" an acceptable contract? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | Yes |
-| Q21 | A regular report (generation 1) that could not be sent before the deadline, e.g. after a long phoss AP outage: still send it after day 15 (OpenPeppol "WILL NOT" process it), or stop and only alert? | [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]] | Still send it and mark the run as late, so that the transmission is on record |

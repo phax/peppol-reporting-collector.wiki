@@ -1,6 +1,6 @@
 # ADR 0011 - Schedule, deadline, replacements and late items
 
-Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]] Q2: "same rules, but use day 3 by default to share the load"; Q3: replacements "yes, during the regular period"); the details below are proposed
+Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]] Q2: "same rules, but use day 3 by default to share the load"; Q3: replacements "yes, during the regular period"; Q21: send late, "at least we tried"); the details below are proposed
 
 ## Context
 
@@ -24,9 +24,9 @@ Status: Accepted (owner decisions, 2026-12-02, [[Open Questions|Open-Questions]]
 * **Cut-off**: a run includes every item of the period that is stored when the build starts; `items_until_dt` records the highest `received_dt` included.
 * **Late items**: items of a period whose `received_dt` is after `items_until_dt` of its latest generation are counted per period and shown on the dashboard. They are never added automatically.
 * **Replacements** (new generation 2, 3, ...): an operator can create one per report type and period **until the deadline**. It includes everything stored by then, so it is always a complete report, as OpenPeppol only processes the latest one.
-  * After the deadline the UI button is disabled and the worker refuses to submit a replacement (state `FAILED` with reason "deadline passed"); late items remain visible.
+  * After the deadline the UI button is disabled and the worker refuses to submit a replacement of a report that was already delivered or handed over (state `FAILED` with reason "deadline passed"); late items remain visible.
   * A new generation is only submitted when the previous generation of the same report type is in a final state (`DELIVERED`, `FAILED`, `INVALID`, `HANDED_OVER`). Otherwise phoss AP could still retry the older report and deliver it after the newer one, and the older one would win.
-* Sending the regular generation after the deadline (for example after a long phoss AP outage) is an open point ([[Open Questions|Open-Questions]] Q21).
+* **Late sending**: if no generation of a report type was delivered or handed over before the deadline (for example after a long phoss AP outage, or a retry after `FAILED`), the latest generation is still sent after the deadline, although OpenPeppol "WILL NOT" process it - the transmission is then on record. The dashboard marks such a run as "sent late" (`submitted_dt` after the deadline) and the log warns.
 
 ## Consequences
 
