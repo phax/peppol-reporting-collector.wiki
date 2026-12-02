@@ -100,7 +100,7 @@ Docker image name: `peppol-reporting-collector` (proposed).
 * **Every instance is equal.** There is no leader: ingest works on any instance, runs are claimed with a database lease ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]).
 * **No invalid report leaves the collector.** A report that fails the Schematron is stored (as peppol-reporting-support does) but never sent.
 * **Secrets** (API tokens, phoss AP token, database passwords) only via configuration or as hashes in the database; never in the UI after creation, never in the log.
-* **Personal data.** End user IDs are stored for the EUSR deduplication only; the UI shows counts, not end user IDs ([[Open Questions|Open-Questions]] - retention).
+* **Personal data.** End user IDs are stored for the EUSR deduplication only; the UI shows counts, not end user IDs; items are deleted 13 months (configurable) after the reports of their period were delivered ([[ADR 0006|ADR-0006-Item-Storage]]).
 
 ![High availability](images/ha-topology.png)
 

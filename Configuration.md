@@ -74,6 +74,7 @@ Needed when the Redis ingestion or the Redis transmission mode is on. Client: Je
 | `peppol.collector.worker.interval` | `1m` | Worker loop |
 | `peppol.collector.worker.lease` | `10m` | Lease length |
 | `peppol.collector.status.interval` | `10m` | Status polling of submitted runs |
+| `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `DELIVERED` or `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
 
 ## Transmission
 

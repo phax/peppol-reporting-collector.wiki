@@ -26,7 +26,7 @@ Status: Accepted (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] 
   * The exact statements are verified against all three stores in phase 2 / 3.
   * duplicates = number of items - inserted.
 * The collector implements `IPeppolReportingItemReader` per store (`exchangedt >= start AND exchangedt < end + 1 day`, streaming cursor), so the report creation is the same code as in phoss AP's `APPeppolReportHelper`.
-* No item is ever updated or deleted except by the retention job ([[Open Questions|Open-Questions]] Q6).
+* No item is ever updated or deleted except by the retention job: items of a period are deleted `peppol.collector.retention.item-months` (default 13) months after both reports of the period reached `DELIVERED` or `HANDED_OVER`; a period whose reports never got there keeps its items (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q6). Reports and sending reports are never deleted.
 
 ## Alternatives considered
 

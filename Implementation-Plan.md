@@ -15,7 +15,7 @@ The plan reuses the verified building blocks of phorm-uploader (Spring Boot + ph
 | 5b | Redis hand-off ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) | Transmission mode `redis`: `LPUSH` of the send request, state `HANDED_OVER` | A test consumer with `BRPOP` receives exactly the stored report; crash in `SUBMITTING` repeats the push with the same message ID |
 | 6 | Scheduler and HA | Monthly trigger, worker loop with leases, back-off ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) | Two instances on one database: each run processed exactly once; killing the lease holder hands the run over |
 | 7 | UI | Dashboard (current and last periods with their deadline, per source last submission, silent sources, late items), runs with report XML and sending report, replacements until the deadline, hold / release ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) | All operator actions possible without SQL |
-| 8 | Hardening + docs | `/ping` and `/ready` (database reachable, migrations done, phoss AP not part of it), request limits, CSRF / headers review, retention job, Docker image, user documentation on this wiki | Security review done |
+| 8 | Hardening + docs | `/ping` and `/ready` (database reachable, migrations done, phoss AP not part of it), request limits, CSRF / headers review, retention job (items 13 months after delivery, [[ADR 0006\|ADR-0006-Item-Storage]]), Docker image, user documentation on this wiki | Security review done |
 
 Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. None blocks phases 0 to 6 (phase 3b is tested with a test producer until U10 exists); U3 is needed for a clean phase 7, U6 for reliable delivery from phoss AP, U10 for real APs on the Redis channel.
 
