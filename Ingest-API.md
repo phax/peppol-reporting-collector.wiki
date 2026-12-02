@@ -1,0 +1,104 @@
+# Ingest API
+
+Status: Proposed ([[ADR 0004|ADR-0004-Ingest-API]])
+
+The collector implements the **server side** of the protocol whose client side is `peppol-reporting-backend-httpclient` (peppol-reporting 5.0.0).
+The JSON formats are defined by peppol-reporting (package `com.helger.peppol.reporting.api.envelope`); the collector uses the same classes to read the request and write the response, so both sides cannot drift apart.
+
+![Ingest flow](images/ingest-flow.png)
+
+## Endpoint
+
+```
+POST /api/reporting/items
+X-Token: <token of the source>
+Content-Type: application/json
+```
+
+The client posts to the complete URL configured in `peppol.reporting.httpclient.url`, so the path is only a convention of the collector.
+Proposed AP configuration:
+
+```properties
+peppol.reporting.backend=httpclient
+peppol.reporting.httpclient.url=https://collector.example.org/api/reporting/items
+peppol.reporting.httpclient.token=<token shown once when the source was created>
+peppol.reporting.httpclient.seatid=POP000123
+peppol.reporting.httpclient.sourceid=5f0c6b1e-0a43-4d5c-9b0e-2c3e5c1f7a10
+# phoss AP only: no local report creation and sending
+peppol.reporting.schedule.enabled=false
+```
+
+## Request
+
+`PeppolReportingEnvelope`, serialised by `PeppolReportingEnvelopeJsonHelper`:
+
+```json
+{
+  "version":1,
+  "seatid":"POP000123",
+  "sourceid":"5f0c6b1e-0a43-4d5c-9b0e-2c3e5c1f7a10",
+  "data":[
+    {
+      "id":"0e5f3c2a-6f57-4a39-8d21-0c2b6b4f9a77",
+      "item":{
+        "version":1,
+        "exchangedt":"2026-11-04T10:15:30.123Z",
+        "direction":"send",
+        "c2id":"POP000123",
+        "c3id":"POP000456",
+        "dtidscheme":"busdox-docid-qns",
+        "dtidvalue":"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0::2.1",
+        "procidscheme":"cenbii-procid-ubl",
+        "procidvalue":"urn:fdc:peppol.eu:2017:poacc:billing:01:1.0",
+        "transportid":"peppol-transport-as4-v2_0",
+        "c1cc":"AT",
+        "enduserid":"9915:sender"
+      }
+    }
+  ]
+}
+```
+
+| Field | Limits (from the source of peppol-reporting 5.0.0) |
+|-------|-----------------------------------------------------|
+| `version` | must be `1` (envelope), each `item.version` must be `1` |
+| `seatid` | 1 to 64 characters (`MAX_LEN_SEAT_ID`) |
+| `sourceid` | 1 to 64 characters (`MAX_LEN_SOURCE_ID`) |
+| `data` | 1 to 100 entries (`MAX_ITEMS`), item IDs unique within the envelope |
+| `data[].id` | 1 to 128 characters (`PeppolReportingItemWithID.MAX_LEN_ITEM_ID`; the README says 64, see [[Upstream Tasks\|Upstream-Tasks]] U1); phoss AP uses its transaction ID |
+| `data[].item` | complete according to `PeppolReportingItem.Builder.isComplete` (lengths, country codes, `c4cc` only and always for `recv`) |
+
+## Checks
+
+All checks run before anything is written:
+
+1. `X-Token` belongs to an **enabled source** ([[ADR 0005|ADR-0005-Authentication]]).
+2. The envelope can be parsed and has version 1.
+3. `sourceid` equals the source ID of the token.
+4. `seatid` equals the configured Seat ID of the deployment ([[ADR 0003|ADR-0003-One-Seat-ID-per-Deployment]]), case-insensitively as the client compares.
+5. For every item:
+   * the item can be parsed and is complete,
+   * `getReportingServiceProviderID ()` (C2 when sending, C3 when receiving) equals the configured Seat ID,
+   * the document type is eligible for reporting (the client already skips ineligible ones; see [[Open Questions|Open-Questions]] Q8).
+
+## Responses
+
+| Situation | HTTP status | Body | Client behaviour (peppol-reporting 5.0.0) |
+|-----------|-------------|------|------------------------------------------|
+| All items stored or already present | 200 | `{"version":1,"accepted":n,"duplicates":m,"rejected":[]}` | Logs the counts |
+| At least one item invalid (check 5) | 400 | `{"version":1,"accepted":0,"duplicates":0,"rejected":[{"id":"...","reason":"..."}]}`, nothing stored | Throws `PeppolReportingSubmissionRejectedException` with the rejected items; no retry |
+| Envelope cannot be parsed, wrong version, seat ID mismatch (checks 2, 4) | 400 | `{"error":"..."}` | `PeppolReportingBackendException`, no retry |
+| Missing or unknown token, disabled source | 401 | `{"error":"Invalid or missing API token"}` (same text as phoss AP) | No retry |
+| `sourceid` not the one of the token (check 3) | 403 | `{"error":"..."}` | No retry |
+| Not JSON | 415 | - | No retry |
+| Request larger than the configured limit | 413 | - | No retry |
+| Database not available, instance shutting down | 503 | - | Retry with back-off |
+
+The rejected items carry the reason in English, from the log handler of the item builder where available.
+A rejection is never partial: `accepted` and `duplicates` are `0` whenever `rejected` is not empty (enforced by `PeppolReportingSubmissionResponse`).
+
+## Duplicates
+
+The unique key is (source ID, item ID).
+Re-sending an item - after a timeout, a 5xx, or a restart of the AP - is always safe: it is counted as a duplicate.
+The content of a duplicate is **not** compared with the stored item; the first version wins (see [[Open Questions|Open-Questions]] Q9).

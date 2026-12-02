@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="470" viewBox="0 0 980 470" font-family="Helvetica, Arial, sans-serif">
+  <style>text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="980" height="470" fill="#fff"/>
+  <text x="490" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">High availability: several collector instances, one database</text>
+
+  <g font-size="13" text-anchor="middle">
+    <rect x="20" y="90" width="160" height="50" rx="8" fill="#eaf6ea" stroke="#2f855a"/><text x="100" y="120" font-weight="bold">Source APs</text>
+    <rect x="230" y="90" width="150" height="50" rx="8" fill="#f3f3f3" stroke="#555"/><text x="305" y="113" font-weight="bold">Load balancer</text><text x="305" y="130" font-size="11" fill="#444">TLS termination</text>
+
+    <rect x="440" y="60" width="230" height="70" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+    <text x="555" y="88" font-weight="bold">Collector instance 1</text>
+    <text x="555" y="108" font-size="11" fill="#444">ingest + run worker + UI</text>
+    <rect x="440" y="160" width="230" height="70" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+    <text x="555" y="188" font-weight="bold">Collector instance 2</text>
+    <text x="555" y="208" font-size="11" fill="#444">ingest + run worker + UI</text>
+
+    <rect x="740" y="110" width="220" height="60" rx="8" fill="#eaf6ea" stroke="#2f855a"/>
+    <text x="850" y="136" font-weight="bold">Sending phoss AP</text>
+    <text x="850" y="154" font-size="11" fill="#444">(itself HA, shared DB)</text>
+  </g>
+
+  <path d="M445,290 L445,350 A110,13 0 0 0 665,350 L665,290" fill="#fff6dc" stroke="#b7791f"/>
+  <ellipse cx="555" cy="290" rx="110" ry="13" fill="#fff6dc" stroke="#b7791f"/>
+  <text x="555" y="322" text-anchor="middle" font-size="13" font-weight="bold">Shared database</text>
+  <text x="555" y="340" text-anchor="middle" font-size="11" fill="#444">unique keys + run leases</text>
+
+  <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#a)">
+    <line x1="180" y1="115" x2="228" y2="115"/>
+    <path d="M380,110 C410,110 410,95 438,95"/>
+    <path d="M380,120 C410,120 410,195 438,195"/>
+    <line x1="670" y1="105" x2="738" y2="130"/>
+    <line x1="670" y1="185" x2="738" y2="155"/>
+    <line x1="555" y1="230" x2="555" y2="275"/>
+    <path d="M440,115 C395,170 395,260 447,288" stroke-dasharray="4,3" stroke-width="1.2"/>
+  </g>
+
+  <rect x="20" y="385" width="940" height="74" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <g font-size="12" fill="#333">
+    <text x="35" y="406">• <tspan font-weight="bold">Ingest</tspan>: any instance; the unique key (source ID, item ID) makes concurrent inserts of the same item safe.</text>
+    <text x="35" y="425">• <tspan font-weight="bold">Runs</tspan>: created with a unique key (period, type, generation); only the holder of a valid lease may change a run.</text>
+    <text x="35" y="444">• An expired lease (instance died) is taken over by another instance, which continues from the stored state.</text>
+  </g>
+</svg>

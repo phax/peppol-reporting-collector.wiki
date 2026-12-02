@@ -1,0 +1,111 @@
+# Architecture Overview
+
+## Goal
+
+A service provider that runs several Access Point deployments (different clusters, data centres or AP products, each with its own database) needs **one** TSR and **one** EUSR per month for its Seat ID.
+An AP can only report what it has seen itself, and the EUSR cannot be added up from partial reports: the end users must be deduplicated over all APs, so the raw reporting items are needed.
+
+The collector therefore:
+
+1. receives the raw `PeppolReportingItem` objects from every AP through a REST API,
+2. stores them deduplicated in its own database,
+3. creates, validates and stores the TSR and EUSR once a month,
+4. hands them to a phoss AP for the AS4 transmission to OpenPeppol and tracks the outcome.
+
+The collector never reads the database of an AP; every AP pushes its items actively (discussion [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19)).
+
+![System context](images/system-context.png)
+
+## Roles of the participants
+
+| Participant | Responsibility | Component |
+|-------------|----------------|-----------|
+| Source AP | Creates one reporting item per transaction and submits it immediately; its own report creation and sending is switched off | peppol-reporting `peppol-reporting-backend-httpclient` (backend ID `httpclient`), selected with `peppol.reporting.backend=httpclient`; in phoss AP also `peppol.reporting.schedule.enabled=false` |
+| Collector | Receives, checks and stores items; creates, validates, stores and hands over TSR / EUSR; tracks the delivery | this project |
+| Sending phoss AP | Sends the prepared report via AS4, retries, tracks the transmission | phoss AP outbound REST API (`/api/outbound/submit/...`, `/api/outbound/status/{sbdhInstanceID}`) |
+| OpenPeppol | Receives the reports | Participant `9925:be0848934496` (`CPeppolReporting.OPENPEPPOL_PARTICIPANT_ID`) |
+| Operator | Manages sources and users, watches runs, triggers replacements | Web UI |
+
+The sending phoss AP may also be one of the source APs; it then submits its own items to the collector like every other source.
+
+## Flows
+
+### Item submission
+
+![Ingest flow](images/ingest-flow.png)
+
+Details: [[Ingest API|Ingest-API]], [[ADR 0004|ADR-0004-Ingest-API]], [[ADR 0006|ADR-0006-Item-Storage]].
+
+### Monthly reporting run
+
+![Reporting run](images/reporting-run.png)
+
+![Run states](images/run-states.png)
+
+Details: [[ADR 0009|ADR-0009-Transmission-via-phoss-AP]], [[ADR 0010|ADR-0010-Reporting-Runs-and-HA]], [[ADR 0011|ADR-0011-Schedule-and-Late-Items]].
+
+## Layers
+
+| Layer | Responsibility | Based on |
+|-------|----------------|----------|
+| Web / UI | Dashboard, runs, sources, items per period, users | ph-oton, ph-oton-bootstrap5 (`-pages`, `-uictrls`, `-stub`) |
+| Security | UI users, roles, login; API tokens per source | ph-oton-security; own token check ([[ADR 0005\|ADR-0005-Authentication]]) |
+| REST | Ingest API, `/ping`, `/ready` | Spring MVC (`@RestController`, as in phoss AP) |
+| Service | Item validation and deduplication, run scheduler and worker, phoss AP client | own code |
+| Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.0 (`peppol-reporting-api`, `peppol-reporting`) |
+| Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.5.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL`) |
+| Persistence | Items, sources, runs | ph-db (`ph-db-jdbc`), Flyway ([[ADR 0007\|ADR-0007-Database-Access]]) |
+| HTTP client | Calls to phoss AP | ph-httpclient |
+| Host | Configuration, lifecycle, scheduling, packaging | Spring Boot, ph-config, Java 21 |
+
+## Stack versions
+
+The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
+
+| Component | Version |
+|-----------|---------|
+| Java | 21 |
+| `com.helger:parent-pom` | 3.2.0 |
+| Spring Boot | 4.2.0 |
+| ph-commons | 12.9.0 |
+| ph-web (ph-httpclient) | 11.5.2 |
+| ph-db | 8.5.4 |
+| ph-oton | 10.9.0 |
+| ph-oton-bootstrap5 | 1.0.3 |
+| peppol-commons | 13.4.0 |
+| peppol-reporting | 5.0.0 |
+| peppol-ap-support (`peppol-reporting-support`) | 2.5.0 |
+| Flyway | 13.13.0 |
+
+Docker image name: `peppol-reporting-collector` (proposed).
+
+## Cross-cutting rules
+
+* **The AP is the source of truth.** The collector only stores what the APs push; it never changes an item.
+* **Idempotency everywhere.** Items are unique by (source ID, item ID); runs are unique by (period, report type, generation); the hand-over to phoss AP uses an SBDH instance ID that is stored before the call.
+* **No partial batches.** An envelope is stored completely or not at all ([[ADR 0004\|ADR-0004-Ingest-API]]).
+* **Every instance is equal.** There is no leader: ingest works on any instance, runs are claimed with a database lease ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]).
+* **No invalid report leaves the collector.** A report that fails the Schematron is stored (as peppol-reporting-support does) but never sent.
+* **Secrets** (API tokens, phoss AP token, database passwords) only via configuration or as hashes in the database; never in the UI after creation, never in the log.
+* **Personal data.** End user IDs are stored for the EUSR deduplication only; the UI shows counts, not end user IDs ([[Open Questions|Open-Questions]] - retention).
+
+![High availability](images/ha-topology.png)
+
+## Proposed code layout (not yet created)
+
+Single Maven module `peppol-reporting-collector` (groupId `com.helger.peppol`, packaging `jar`, Spring Boot executable), root package `com.helger.peppol.reportingcollector` (in line with `com.helger.peppol.reportingsupport`); split into modules only when needed.
+
+| Package | Content |
+|---------|---------|
+| `...config` | `CollectorConfig` (typed access to the ph-config keys) |
+| `...api` | Ingest REST controller, `/ping`, `/ready` |
+| `...source` | Source registry, token hashing and check |
+| `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
+| `...run` | Run DB manager, scheduler, worker, state machine |
+| `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
+| `...phossap` | phoss AP client (submit, status), `IPeppolReportSenderCallback` implementation |
+| `...db` | Flyway, JDBC configuration |
+| `...ui.pub` / `...ui.secure` | Pages and menu |
+| `...servlet` | Web app listener and servlet registration ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
+
+Coding conventions of the author apply (Hungarian notation, `m_`/`s_` prefixes, space before parentheses, `final` parameters, JSpecify annotations, Apache 2.0 header, ph-commons collections).

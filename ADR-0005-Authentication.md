@@ -1,0 +1,42 @@
+# ADR 0005 - One API token per source, ph-oton-security for the UI
+
+Status: Proposed
+
+## Context
+
+* Peppol AP certificates cannot be used for mTLS, because they lack the key usage `clientAuth` (owner, discussion [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19)).
+* The discussion agreed on a token in the HTTP header `X-Token` over HTTPS, as phorm and phoss AP use it (phoss AP: `phase4.api.requiredtoken`, 401 with `{"error":"Invalid or missing API token"}`).
+* The httpclient backend sends one fixed token per AP (`peppol.reporting.httpclient.token`).
+* The envelope carries a self-declared source ID; with one shared token, any AP could submit items under another source ID and break the deduplication.
+* The UI needs login and roles; phorm-uploader uses ph-oton-security without Spring Security ([phorm-uploader ADR 0002](https://github.com/phax/phorm-uploader/wiki/ADR-0002-Authentication)).
+
+## Decision
+
+### API
+
+* Every source has **its own token**. An administrator creates a source in the UI (source ID, display name); the collector generates a random token (at least 32 bytes from `SecureRandom`, URL-safe Base64) and shows it **once**.
+* Only the SHA-256 hash of the token is stored (`rc_source.token_hash`); a plain hash is sufficient because the token is random and long.
+  The comparison is done on the hash with `MessageDigest.isEqual`.
+* The token determines the source; the `sourceid` of the envelope must match it (403 otherwise).
+* A token can be rotated (new token, old one invalid at once) and a source can be disabled (401).
+* HTTPS is required in production; TLS is terminated by the collector or a reverse proxy. IP allow lists are left to the network.
+
+### UI
+
+* ph-oton-security with the user management pages of ph-oton-bootstrap5-pages; no Spring Security.
+* Every page except the login is behind login. Optional TOTP second factor per user, as in phorm-uploader.
+* Roles:
+
+| Role | May |
+|------|-----|
+| `viewer` | See dashboard, runs, item counts, sources |
+| `operator` | Trigger runs, create replacements, release held runs, download report XML |
+| `admin` | Sources and tokens, users, settings |
+
+* Predefined user groups `Administrators` (all roles), `Operators` (`viewer`, `operator`), `Viewers`.
+
+## Consequences
+
+* A leaked token only affects its own source and can be revoked without touching the others.
+* The source must exist before the AP starts sending; until then the AP's items fail with 401 and stay `pending` on the AP side (phoss AP retries depend on [[Upstream Tasks|Upstream-Tasks]] U6).
+* Alternative "one token for all, source registry by first contact" was rejected because of the spoofing risk above; HMAC-signed requests were discussed (Q1) but would need a change of the client.

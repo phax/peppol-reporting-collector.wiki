@@ -1,0 +1,48 @@
+# ADR 0010 - Reporting runs as a state machine with database leases
+
+Status: Proposed
+
+## Context
+
+* The collector must run in HA mode (owner, Q5 of the discussion): several instances, one database.
+* phoss AP has no lock for its reporting scheduler; it relies on `peppol.reporting.schedule.enabled=true` on exactly one instance. For its other jobs it claims work with conditional `UPDATE ... WHERE status = ... AND next_retry_dt <= ?` and `SELECT ... FOR UPDATE SKIP LOCKED`, without leader election.
+* A report run has several steps with side effects (store report, hand over to phoss AP); an instance can die in between.
+* peppol-reporting-support's storage is insert-only and keeps no status ([[ADR 0008|ADR-0008-Report-Storage]]).
+
+## Decision
+
+* Every report is a row in `rc_run` ([[Data Model|Data-Model]]), unique by (period, report type, generation). TSR and EUSR are independent runs.
+* States and transitions:
+
+![Run states](images/run-states.png)
+
+| State | Meaning | Next |
+|-------|---------|------|
+| `PLANNED` | Created by the scheduler or an operator | build → `CREATED` or `INVALID` |
+| `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`) |
+| `INVALID` | Schematron errors; report stored with `repvalid = false`, never sent | final, alert |
+| `SUBMITTING` | SBDH instance ID stored, hand-over in progress or unclear | → `SUBMITTED` |
+| `SUBMITTED` | phoss AP has the transaction | → `DELIVERED` / `FAILED` |
+| `DELIVERED` | phoss AP status `sent` | final |
+| `FAILED` | phoss AP status `rejected` or `permanently_failed` | final, alert |
+
+* **No leader.** Every instance runs the same worker loop (default every minute):
+  1. Claim one due run: `UPDATE rc_run SET lease_owner = ?, lease_until = now + lease WHERE id = ? AND state IN (...) AND (lease_until IS NULL OR lease_until < now) AND (next_attempt_dt IS NULL OR next_attempt_dt <= now)`; exactly one instance gets 1 affected row.
+  2. Do one step, write the new state with `... WHERE id = ? AND lease_owner = ?`, release or extend the lease.
+  3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
+* An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
+  * `PLANNED` → building again only creates another stored report (insert-only storage) - acceptable, the UI shows the latest.
+  * `SUBMITTING` → status check first ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]).
+* The instance ID (`lease_owner`) is configurable and defaults to host name plus a random suffix created at start.
+* Operator actions in the UI (start a run for a period, release a held run, new generation after `INVALID` / `FAILED` / for a replacement) only insert or update rows; the worker does the work.
+
+## Alternatives considered
+
+* **ShedLock** or a similar library: covers "only one runs the cron", not the resumable multi-step state; it would add a dependency next to ph-db.
+* **Static flag on one instance** (phoss AP style): no failover.
+* **Quartz with JDBC job store**: heavy, another schema.
+
+## Consequences
+
+* The monthly trigger is just "insert the runs of the previous month", idempotent through the unique key; it can run on every instance.
+* The lease length must be longer than the longest step (report creation for a large month, the synchronous AS4 send in phoss AP); default 10 minutes, extended while a step runs.

@@ -1,0 +1,30 @@
+# Implementation Plan
+
+Phases are ordered by risk; each ends with something runnable.
+The plan reuses the verified building blocks of phorm-uploader (Spring Boot + ph-oton wiring, security, `/ping` and `/ready`) and phoss AP (ph-db + Flyway, outbound API).
+
+| # | Phase | Result | Exit criterion |
+|---|-------|--------|----------------|
+| 0 | Wiring Spring Boot + ph-oton ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) | Login page in an executable JAR, wiring copied from phorm-uploader | Acceptance criteria of phorm-uploader ADR 0004 met |
+| 1 | Skeleton | Maven project (parent `com.helger:parent-pom` 3.2.0, BOMs of ph-commons, ph-web, ph-db, ph-oton, peppol-commons, peppol-reporting, peppol-ap-support), Java 21, license header check, CI, Dockerfile | `mvn clean install` green on Java 21 |
+| 2 | Database | Flyway for `rc_source`, `rc_item`, `rc_run` on PostgreSQL and MySQL; peppol-reporting-support storage in schema `report` ([[Data Model\|Data-Model]]) | Migrations run on both databases from Docker Compose |
+| 3 | Sources and ingest API | Source management (admin), token creation / rotation, `POST /api/reporting/items` ([[Ingest API\|Ingest-API]]) | End-to-end test with the real `PeppolReportingBackendHttpClient`: accept, duplicates, rejection, 401 / 403 / 503 behaviour; parallel duplicate submissions from two threads store one row |
+| 4 | Report creation | `IPeppolReportingItemReader` on `rc_item`, TSR / EUSR via the accumulators, validation and storage via `PeppolReportingSupport`; runs `PLANNED` → `CREATED` / `INVALID`; manual "create report" in the UI | Reports for the test files of peppol-reporting equal those of phoss AP for the same items |
+| 5 | Transmission | `IPeppolReportSenderCallback` for phoss AP, `SUBMITTING` / `SUBMITTED`, status polling, `DELIVERED` / `FAILED` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) | Against a phoss AP in the test network: report sent, status `sent`; crash between "SBDH ID stored" and "AP answered" produces exactly one transaction |
+| 6 | Scheduler and HA | Monthly trigger, worker loop with leases, back-off ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) | Two instances on one database: each run processed exactly once; killing the lease holder hands the run over |
+| 7 | UI | Dashboard (current and last periods, per source last submission, silent sources, late items), runs with report XML and sending report, replacements, hold / release ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) | All operator actions possible without SQL |
+| 8 | Hardening + docs | `/ping` and `/ready` (database reachable, migrations done, phoss AP not part of it), request limits, CSRF / headers review, retention job, Docker image, user documentation on this wiki | Security review done |
+
+Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. None blocks phases 0 to 6; U3 is needed for a clean phase 7, U6 for reliable delivery from phoss AP.
+
+## Testing
+
+* Unit tests for the ingest checks (every rejection reason, version handling) and for the state machine (every transition, lease conflicts).
+* Integration tests against PostgreSQL and MySQL started with Docker Compose (peppol-reporting-support does not accept H2).
+* Contract test with the real client of peppol-reporting, so that a change of the protocol breaks the build.
+* A fake phoss AP (Spring MVC test controller) for the transmission states: 200, 422, 400, 401, timeout, status 404 / `sent` / `permanently_failed`.
+* Report equality: the same item set processed by phoss AP's `APPeppolReportHelper` logic and by the collector gives the same TSR and EUSR.
+
+## Documentation duties
+
+Keep this wiki in sync (Home, Sidebar, ADR list); add "News and noteworthy" to the README once the first version number exists.

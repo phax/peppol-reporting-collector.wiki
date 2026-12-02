@@ -1,1 +1,24 @@
 Welcome to the peppol-reporting-collector wiki!
+
+**peppol-reporting-collector** collects Peppol Reporting items from several Access Point deployments of one service provider, creates the monthly Peppol Reporting documents TSR (Transaction Statistics Report 1.0) and EUSR (End User Statistics Report 1.1) and hands them to a phoss AP that sends them to OpenPeppol.
+It is a Spring Boot application (Java 21) with a [ph-oton](https://github.com/phax/ph-oton) / ph-oton-bootstrap5 user interface, built on [peppol-reporting](https://github.com/phax/peppol-reporting) and the `peppol-reporting-support` module of [peppol-ap-support](https://github.com/phax/peppol-ap-support).
+
+The idea and the scope come from the discussion [peppol-reporting#19 "Pluggable Reporting Data Collection Model"](https://github.com/phax/peppol-reporting/discussions/19).
+
+Status: **design phase** - no code yet. The decisions marked "Proposed" wait for confirmation by the owner.
+
+![System context](images/system-context.png)
+
+## Planning
+
+* [[Architecture Overview|Architecture-Overview]] - goal, components, flows, stack
+* [[Ingest API|Ingest-API]] - the REST API the Access Points call
+* [[Data Model|Data-Model]] - tables of the collector
+* [[Configuration]] - proposed configuration keys
+* [[Implementation Plan|Implementation-Plan]]
+* [[Open Questions|Open-Questions]]
+* [[Upstream Tasks|Upstream-Tasks]] - changes needed in peppol-reporting, peppol-ap-support and phoss-ap
+
+## Architecture Decision Records
+
+* [[Decision Records|Architecture-Decision-Records]]
