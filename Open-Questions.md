@@ -30,7 +30,7 @@
 | Q7 | Should the collector notify by e-mail or another channel on `INVALID`, `FAILED`, silent sources? | Phase 7 / 8 | Dashboard, log and `/ready` stay green; notification interface as a later extension |
 | Q8 | Items with a document type that is not eligible for reporting: reject or accept and ignore? The client skips them anyway. | [[Ingest API\|Ingest-API]] | Reject with reason |
 | Q9 | A duplicate (same source ID and item ID) with different content: ignore, or reject? | [[Ingest API\|Ingest-API]] | Ignore, first version wins, counted as duplicate |
-| Q10 | Test database: Docker Compose (PostgreSQL, MySQL) or Testcontainers? | Phase 2 | Docker Compose, like peppol-reporting |
+| Q10 | Test database: Docker Compose (PostgreSQL, MySQL, MongoDB, Redis) or Testcontainers? | Phase 2 | Docker Compose, like peppol-reporting |
 | Q11 | Configuration prefix `peppol.collector.` and package `com.helger.peppol.reportingcollector`? | All | As proposed |
 | Q12 | German and English UI (as phorm-uploader) or English only? | Phase 7 | English only, text enums prepared so that German can be added |
 | Q13 | Should the collector also accept the reporting status feedback (MLS) forwarded by phoss AP, or is polling `GET /api/outbound/status` enough? | [[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]] | Polling |
