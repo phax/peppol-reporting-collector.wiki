@@ -15,6 +15,8 @@
 | [[0011\|ADR-0011-Schedule-and-Late-Items]] | Schedule, completeness and late items | Proposed |
 | [[0012\|ADR-0012-Format-Versions]] | Handling of format versions | Proposed |
 | [[0013\|ADR-0013-Configuration]] | Configuration through ph-config | Proposed |
+| [[0014\|ADR-0014-Redis-Ingestion]] | Item ingestion from Redis lists (BLPOP) | Accepted in principle, details proposed |
+| [[0015\|ADR-0015-Redis-Report-Hand-off]] | Report hand-off through a Redis list (LPUSH, no feedback) | Accepted in principle, format proposed |
 
 "Accepted" means decided by the project owner (in the discussion [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19) or directly); "Proposed" means derived from the source code of the libraries and awaiting confirmation.
 Each ADR names the open points it depends on in [[Open Questions|Open-Questions]].

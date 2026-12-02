@@ -97,6 +97,27 @@ All checks run before anything is written:
 The rejected items carry the reason in English, from the log handler of the item builder where available.
 A rejection is never partial: `accepted` and `duplicates` are `0` whenever `rejected` is not empty (enforced by `PeppolReportingSubmissionResponse`).
 
+## Redis channel
+
+Status: owner decision for `BLPOP`, details proposed ([[ADR 0014|ADR-0014-Redis-Ingestion]])
+
+The same envelope can be delivered through Redis instead of HTTP:
+
+| Aspect | HTTP | Redis |
+|--------|------|-------|
+| Transport | `POST /api/reporting/items` | AP: `RPUSH peppol:collector:in:<source ID> <envelope JSON>`; collector: `BLPOP` |
+| Authentication | `X-Token` per source | Redis ACL user per source, allowed to push only to its own key |
+| Source binding | token → source; `sourceid` must match | key → source; `sourceid` must match |
+| Checks, storage, duplicates | as above | identical code |
+| Rejection | 400 response to the AP | entry in `peppol:collector:rejected:<source ID>` (original + response), shown in the UI; the AP is not informed |
+| Collector unavailable | 503, client retries | element stays in Redis until a collector pops it; database down after the pop: pushed back to the head |
+| Loss window | none (the AP gets no 2xx before the commit) | crash between `BLPOP` and commit loses the envelope ([[Open Questions\|Open-Questions]] Q16) |
+| AP component | `peppol-reporting-backend-httpclient` (exists) | Redis list backend ([[Upstream Tasks\|Upstream-Tasks]] U10, new) |
+
+![Redis flows](images/redis-flows.png)
+
+The existing `peppol-reporting-backend-redis` is a storage backend (hashes plus per-day lists, no item ID, no source ID, nothing removed) and is **not** used for this channel.
+
 ## Duplicates
 
 The unique key is (source ID, item ID).

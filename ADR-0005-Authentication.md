@@ -20,6 +20,7 @@ Status: Proposed
 * The token determines the source; the `sourceid` of the envelope must match it (403 otherwise).
 * A token can be rotated (new token, old one invalid at once) and a source can be disabled (401).
 * HTTPS is required in production; TLS is terminated by the collector or a reverse proxy. IP allow lists are left to the network.
+* The Redis channel has no token: a Redis ACL user per source that may only push to its own list takes its place ([[ADR 0014|ADR-0014-Redis-Ingestion]]).
 
 ### UI
 

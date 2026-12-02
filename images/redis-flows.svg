@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="610" viewBox="0 0 1040 610" font-family="Helvetica, Arial, sans-serif">
+  <style>text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}</style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="610" fill="#fff"/>
+  <text x="520" y="30" text-anchor="middle" font-size="18" font-weight="bold" fill="#222">Redis channel: item ingestion and report hand-off</text>
+
+  <!-- Redis -->
+  <rect x="320" y="60" width="380" height="390" rx="10" fill="#fff5f5" stroke="#c53030" stroke-width="1.6"/>
+  <text x="510" y="84" text-anchor="middle" font-size="15" font-weight="bold" fill="#9b2c2c">Redis (persistence on, ACL per source)</text>
+  <g font-size="12" text-anchor="middle" font-family="Menlo, Consolas, monospace">
+    <rect x="340" y="105" width="340" height="38" rx="5" fill="#fff" stroke="#c53030"/>
+    <text x="510" y="129">peppol:collector:in:&lt;source ID&gt;</text>
+    <rect x="340" y="185" width="340" height="38" rx="5" fill="#fff" stroke="#c53030"/>
+    <text x="510" y="209">peppol:collector:rejected:&lt;source ID&gt;</text>
+    <rect x="340" y="370" width="340" height="38" rx="5" fill="#fff" stroke="#c53030"/>
+    <text x="510" y="394">peppol:collector:out</text>
+  </g>
+  <g font-size="11" fill="#666" text-anchor="middle">
+    <text x="510" y="160">list, one per source - envelope JSON v1 per element</text>
+    <text x="510" y="240">list - original envelope + rejection response</text>
+    <text x="510" y="430">list - one send request (JSON with the report XML) per element</text>
+  </g>
+
+  <!-- Section labels -->
+  <text x="20" y="66" font-size="14" font-weight="bold" fill="#222">① Ingestion</text>
+  <text x="20" y="300" font-size="14" font-weight="bold" fill="#222">② Report hand-off</text>
+
+  <!-- AP -->
+  <g font-size="13" text-anchor="middle">
+    <rect x="20" y="90" width="210" height="66" rx="8" fill="#eaf6ea" stroke="#2f855a"/>
+    <text x="125" y="117" font-weight="bold">Source AP</text>
+    <text x="125" y="137" font-size="11" fill="#444">Redis list backend (U10)</text>
+
+    <rect x="20" y="350" width="210" height="76" rx="8" fill="#f3f3f3" stroke="#555"/>
+    <text x="125" y="376" font-weight="bold">Consumer</text>
+    <text x="125" y="395" font-size="11" fill="#444">sending AP or a bridge,</text>
+    <text x="125" y="410" font-size="11" fill="#444">not part of the collector</text>
+
+    <rect x="20" y="470" width="210" height="44" rx="8" fill="#f3f3f3" stroke="#555"/>
+    <text x="125" y="497" font-weight="bold">OpenPeppol</text>
+  </g>
+
+  <!-- Collector -->
+  <g font-size="12">
+    <rect x="780" y="80" width="240" height="160" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+    <text x="900" y="102" text-anchor="middle" font-size="13.5" font-weight="bold">Ingest consumer</text>
+    <text x="900" y="118" text-anchor="middle" font-size="11" fill="#2b6cb0">every collector instance</text>
+    <text x="792" y="142">• BLPOP on the keys of all</text>
+    <text x="792" y="157">   enabled sources, timeout 5 s</text>
+    <text x="792" y="176">• same checks as the HTTP API</text>
+    <text x="792" y="195">• one transaction, duplicates</text>
+    <text x="792" y="210">   skipped (source ID, item ID)</text>
+    <text x="792" y="229">• DB down: LPUSH back, back off</text>
+
+    <rect x="780" y="340" width="240" height="96" rx="8" fill="#e8f1fb" stroke="#2b6cb0"/>
+    <text x="900" y="362" text-anchor="middle" font-size="13.5" font-weight="bold">Run worker</text>
+    <text x="792" y="384">• report CREATED (valid, stored)</text>
+    <text x="792" y="403">• SUBMITTING: message ID saved</text>
+    <text x="792" y="422">• LPUSH → state HANDED_OVER</text>
+  </g>
+  <path d="M830,262 L830,300 A70,10 0 0 0 970,300 L970,262" fill="#fff6dc" stroke="#b7791f"/>
+  <ellipse cx="900" cy="262" rx="70" ry="10" fill="#fff6dc" stroke="#b7791f"/>
+  <text x="900" y="292" text-anchor="middle" font-size="12" font-weight="bold">Database</text>
+
+  <!-- Arrows -->
+  <g stroke="#333" stroke-width="1.8" fill="none" marker-end="url(#a)">
+    <line x1="230" y1="123" x2="338" y2="123"/>
+    <line x1="680" y1="123" x2="778" y2="123"/>
+    <line x1="778" y1="204" x2="682" y2="204"/>
+    <line x1="900" y1="240" x2="900" y2="250"/>
+    <line x1="900" y1="312" x2="900" y2="338"/>
+    <line x1="778" y1="389" x2="682" y2="389"/>
+    <line x1="338" y1="389" x2="232" y2="389"/>
+    <line x1="125" y1="426" x2="125" y2="468"/>
+  </g>
+  <g font-size="11.5" fill="#222">
+    <text x="240" y="114">RPUSH</text>
+    <text x="700" y="114">BLPOP</text>
+    <text x="704" y="196">RPUSH</text>
+    <text x="704" y="381">LPUSH</text>
+    <text x="244" y="381">BRPOP</text>
+    <text x="134" y="452">AS4</text>
+  </g>
+
+  <rect x="20" y="530" width="1000" height="70" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <g font-size="12" fill="#333">
+    <text x="35" y="551">• BLPOP removes the element: a crash between the pop and the database commit loses that envelope (open question Q16, BLMOVE would avoid it).</text>
+    <text x="35" y="570">• RPUSH + BLPOP and LPUSH + BRPOP keep the order (FIFO). Several collector instances may block on the same keys; Redis gives each element to one.</text>
+    <text x="35" y="589">• The hand-off has no feedback: the run ends in HANDED_OVER; delivery to OpenPeppol is the consumer's responsibility.</text>
+  </g>
+</svg>

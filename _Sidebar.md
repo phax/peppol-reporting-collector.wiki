@@ -22,3 +22,5 @@
   * [[0011 Schedule and late items|ADR-0011-Schedule-and-Late-Items]]
   * [[0012 Format versions|ADR-0012-Format-Versions]]
   * [[0013 Configuration|ADR-0013-Configuration]]
+  * [[0014 Redis ingestion|ADR-0014-Redis-Ingestion]]
+  * [[0015 Redis report hand-off|ADR-0015-Redis-Report-Hand-off]]

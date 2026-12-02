@@ -17,6 +17,7 @@ Status: Proposed
 * All checks run before the write; one invalid item rejects the whole envelope with HTTP 400 and the list of invalid item IDs with a reason.
 * A valid envelope is stored in **one** database transaction; items that exist already count as duplicates ([[ADR 0006|ADR-0006-Item-Storage]]).
 * Status codes are chosen so that the existing client behaves correctly: 503 for temporary problems of the collector (retry), 400 / 401 / 403 / 413 / 415 for problems a retry cannot solve.
+* The same envelope can also arrive through a Redis list; that channel shares the checks and the storage code ([[ADR 0014|ADR-0014-Redis-Ingestion]]).
 * The controller produces an OpenAPI description (springdoc, as phoss AP) which is proposed upstream as the reference of the protocol ([[Upstream Tasks|Upstream-Tasks]] U2).
 
 ## Alternatives considered

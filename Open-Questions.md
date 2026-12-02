@@ -12,7 +12,9 @@
 | Item ID | The AP's transaction ID, as phoss AP passes it to `storeReportingItem` |
 | Batch semantics | All or nothing, rejected items listed with a reason |
 | Who stores the created reports | The collector, with peppol-reporting-support ([[ADR 0008\|ADR-0008-Report-Storage]]) |
-| Who sends | A phoss AP |
+| Who sends | A phoss AP (default), or any consumer of a Redis list |
+| Redis ingestion | Redis lists, the collector takes elements with `BLPOP` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
+| Redis report hand-off | `LPUSH` into a list, hand-off only, no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); Redis has no `BLPUSH` command |
 
 ## Open
 
@@ -33,3 +35,8 @@
 | Q13 | Should the collector also accept the reporting status feedback (MLS) forwarded by phoss AP, or is polling `GET /api/outbound/status` enough? | [[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]] | Polling |
 | Q14 | What does phoss AP do with transactions whose item could not be submitted (collector down for longer than the retries)? | Completeness | Depends on [[Upstream Tasks\|Upstream-Tasks]] U6 |
 | Q15 | Expected OpenPeppol changes after the MLS outcome (new `PeppolReportingItem` version) - timeline? | [[ADR 0012\|ADR-0012-Format-Versions]] | Version 1 only for now |
+| Q16 | `BLPOP` loses an envelope if the collector dies between the pop and the commit. Accept, or use `BLMOVE` into a processing list plus `LREM` after the commit (no loss, needs a recovery job)? | [[ADR 0014\|ADR-0014-Redis-Ingestion]] | `BLPOP` as requested, gap documented |
+| Q17 | One Redis list per source (ACL can bind a source to its key) or one shared list (`sourceid` from the envelope trusted)? | [[ADR 0014\|ADR-0014-Redis-Ingestion]] | One list per source |
+| Q18 | Which component pushes to Redis on the AP side: a new backend in peppol-reporting (U10), or something phoss AP specific? | Source APs | New backend in peppol-reporting, usable by every AP |
+| Q19 | Format of the send request in the out list (field names, payload as plain XML string or Base64)? Does a consumer exist already that dictates it? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | JSON version 1 as proposed, XML as string |
+| Q20 | After a crash in `SUBMITTING` the hand-off is pushed again with the same message ID; is "the consumer ignores a known message ID" an acceptable contract? | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] | Yes |

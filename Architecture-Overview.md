@@ -20,7 +20,9 @@ The collector never reads the database of an AP; every AP pushes its items activ
 
 | Participant | Responsibility | Component |
 |-------------|----------------|-----------|
-| Source AP | Creates one reporting item per transaction and submits it immediately; its own report creation and sending is switched off | peppol-reporting `peppol-reporting-backend-httpclient` (backend ID `httpclient`), selected with `peppol.reporting.backend=httpclient`; in phoss AP also `peppol.reporting.schedule.enabled=false` |
+| Source AP | Creates one reporting item per transaction and submits it immediately; its own report creation and sending is switched off | HTTP: peppol-reporting `peppol-reporting-backend-httpclient` (backend ID `httpclient`), selected with `peppol.reporting.backend=httpclient`; Redis: a Redis list backend ([[Upstream Tasks\|Upstream-Tasks]] U10); in phoss AP also `peppol.reporting.schedule.enabled=false` |
+| Redis (optional) | Transport only: per-source ingest lists, rejected lists, out list for reports | [[ADR 0014\|ADR-0014-Redis-Ingestion]], [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] |
+| Report consumer (Redis mode) | Takes reports from the out list and sends them; no feedback to the collector | outside the collector |
 | Collector | Receives, checks and stores items; creates, validates, stores and hands over TSR / EUSR; tracks the delivery | this project |
 | Sending phoss AP | Sends the prepared report via AS4, retries, tracks the transmission | phoss AP outbound REST API (`/api/outbound/submit/...`, `/api/outbound/status/{sbdhInstanceID}`) |
 | OpenPeppol | Receives the reports | Participant `9925:be0848934496` (`CPeppolReporting.OPENPEPPOL_PARTICIPANT_ID`) |
@@ -35,6 +37,14 @@ The sending phoss AP may also be one of the source APs; it then submits its own 
 ![Ingest flow](images/ingest-flow.png)
 
 Details: [[Ingest API|Ingest-API]], [[ADR 0004|ADR-0004-Ingest-API]], [[ADR 0006|ADR-0006-Item-Storage]].
+
+### Redis channel (optional)
+
+Items can also arrive through Redis lists (`RPUSH` by the AP, `BLPOP` by the collector), and the reports can be handed off into a Redis list (`LPUSH`) instead of being submitted to phoss AP.
+
+![Redis flows](images/redis-flows.png)
+
+Details: [[ADR 0014|ADR-0014-Redis-Ingestion]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]].
 
 ### Monthly reporting run
 
@@ -56,6 +66,7 @@ Details: [[ADR 0009|ADR-0009-Transmission-via-phoss-AP]], [[ADR 0010|ADR-0010-Re
 | Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.5.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL`) |
 | Persistence | Items, sources, runs | ph-db (`ph-db-jdbc`), Flyway ([[ADR 0007\|ADR-0007-Database-Access]]) |
 | HTTP client | Calls to phoss AP | ph-httpclient |
+| Redis | Ingest consumer (`BLPOP`), report hand-off (`LPUSH`) | Jedis (`RedisClient`) |
 | Host | Configuration, lifecycle, scheduling, packaging | Spring Boot, ph-config, Java 21 |
 
 ## Stack versions
@@ -76,6 +87,7 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | peppol-reporting | 5.0.0 |
 | peppol-ap-support (`peppol-reporting-support`) | 2.5.0 |
 | Flyway | 13.13.0 |
+| Jedis | 8.1.0 (as `peppol-reporting-backend-redis`) |
 
 Docker image name: `peppol-reporting-collector` (proposed).
 
@@ -104,6 +116,7 @@ Single Maven module `peppol-reporting-collector` (groupId `com.helger.peppol`, p
 | `...run` | Run DB manager, scheduler, worker, state machine |
 | `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
 | `...phossap` | phoss AP client (submit, status), `IPeppolReportSenderCallback` implementation |
+| `...redis` | Redis client, ingest consumer, Redis `IPeppolReportSenderCallback` implementation |
 | `...db` | Flyway, JDBC configuration |
 | `...ui.pub` / `...ui.secure` | Pages and menu |
 | `...servlet` | Web app listener and servlet registration ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |

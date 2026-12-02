@@ -12,6 +12,8 @@ One database, two schemas:
 Column types below are given for PostgreSQL; the MySQL scripts use the equivalent types.
 The UI user data (users, roles, user groups, audit) is stored by ph-oton under `global.datapath`, as in phorm-uploader.
 
+With the Redis channel, Redis only holds data in transit - the lists `peppol:collector:in:<source ID>`, `peppol:collector:rejected:<source ID>` and `peppol:collector:out` ([[ADR 0014|ADR-0014-Redis-Ingestion]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]); the database stays the only system of record.
+
 ## `rc_source` - the Access Point deployments
 
 | Column | Type | Notes |
@@ -58,11 +60,12 @@ Constraints and indexes:
 | `period_year`, `period_month` | `smallint` | |
 | `report_type` | `varchar(12)` | `EPeppolReportType` ID: `tsr10` or `eusr11` |
 | `generation` | `smallint` | 1 for the regular report, 2+ for replacements and retries |
-| `state` | `varchar(16)` | `PLANNED`, `CREATED`, `INVALID`, `SUBMITTING`, `SUBMITTED`, `DELIVERED`, `FAILED` |
+| `state` | `varchar(16)` | `PLANNED`, `CREATED`, `INVALID`, `SUBMITTING`, `SUBMITTED`, `DELIVERED`, `FAILED`, `HANDED_OVER` |
+| `transmission_mode` | `varchar(16)` NULL | `phossap` or `redis`, set when the run enters `SUBMITTING` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
 | `hold` | `boolean` | Mode "create only": the worker stops at `CREATED` until an operator releases the run |
 | `item_count` | `int` NULL | Items read for the report |
 | `items_until_dt` | `timestamp(3)` NULL | Highest `received_dt` included - everything received later is "late" |
-| `sbdh_instance_id` | `varchar(64)` NULL | Created before the hand-over |
+| `sbdh_instance_id` | `varchar(64)` NULL | Created before the hand-over; in Redis mode the `messageid` of the pushed element |
 | `ap_status`, `ap_mls_status` | `varchar(32)` NULL | Last values of `GET /api/outbound/status/{sbdhInstanceID}` |
 | `lease_owner` | `varchar(64)` NULL | Instance ID holding the run |
 | `lease_until` | `timestamp(3)` NULL | |

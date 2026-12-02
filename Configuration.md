@@ -26,11 +26,27 @@ Secrets are only read from configuration and never shown in the UI or written to
 
 The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat ID without its 3-letter prefix>` (`SPIDHelper.SPIS_PARTICIPANT_ID_SCHEME` + `APCoreConfig.getPeppolOwnerSPID ()`).
 
-## Ingest API
+## Ingestion
 
 | Key | Default | Meaning |
 |-----|---------|---------|
+| `peppol.collector.ingest.http.enabled` | `true` | HTTP ingest API ([[ADR 0004\|ADR-0004-Ingest-API]]) |
 | `peppol.collector.api.max-request-size` | `1 MB` | Larger requests are refused with 413 |
+| `peppol.collector.ingest.redis.enabled` | `false` | Redis consumer with `BLPOP` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
+| `peppol.collector.ingest.redis.timeout` | `5s` | `BLPOP` timeout; also how fast a new source or a shutdown is noticed |
+| `peppol.collector.ingest.redis.keys-refresh` | `1m` | How often the key list is re-read from the enabled sources |
+
+## Redis
+
+Needed when the Redis ingestion or the Redis transmission mode is on. Client: Jedis 8.1.0 (the version of peppol-reporting).
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `peppol.collector.redis.host` / `.port` | none / `6379` | |
+| `peppol.collector.redis.user` / `.password` | none | Redis ACL user of the collector |
+| `peppol.collector.redis.ssl` | `false` | TLS to Redis |
+| `peppol.collector.redis.database` | `0` | |
+| `peppol.collector.redis.key-prefix` | `peppol:collector:` | Prefix of `in:<source ID>`, `rejected:<source ID>`, `out` |
 
 ## Database
 
@@ -57,10 +73,18 @@ The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat
 | `peppol.collector.worker.lease` | `10m` | Lease length |
 | `peppol.collector.status.interval` | `10m` | Status polling of submitted runs |
 
-## phoss AP
+## Transmission
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.phossap.url` | none, mandatory | Base URL of the sending phoss AP |
+| `peppol.collector.transmission.mode` | `phossap` | `phossap` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) or `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`, no feedback) |
+
+## phoss AP
+
+Needed for the transmission mode `phossap`.
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `peppol.collector.phossap.url` | none, mandatory in mode `phossap` | Base URL of the sending phoss AP |
 | `peppol.collector.phossap.token` | none | `X-Token` (phoss AP `phase4.api.requiredtoken`) |
 | `peppol.collector.phossap.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover the synchronous AS4 send |

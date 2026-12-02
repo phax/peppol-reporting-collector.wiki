@@ -21,7 +21,8 @@ Status: Proposed
 | `PLANNED` | Created by the scheduler or an operator | build → `CREATED` or `INVALID` |
 | `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`) |
 | `INVALID` | Schematron errors; report stored with `repvalid = false`, never sent | final, alert |
-| `SUBMITTING` | SBDH instance ID stored, hand-over in progress or unclear | → `SUBMITTED` |
+| `SUBMITTING` | SBDH instance ID / message ID stored, hand-over in progress or unclear | → `SUBMITTED`, or `HANDED_OVER` in Redis mode |
+| `HANDED_OVER` | Redis mode only: pushed to the out list; no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) | final |
 | `SUBMITTED` | phoss AP has the transaction | → `DELIVERED` / `FAILED` |
 | `DELIVERED` | phoss AP status `sent` | final |
 | `FAILED` | phoss AP status `rejected` or `permanently_failed` | final, alert |
@@ -32,7 +33,7 @@ Status: Proposed
   3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
 * An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
   * `PLANNED` → building again only creates another stored report (insert-only storage) - acceptable, the UI shows the latest.
-  * `SUBMITTING` → status check first ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]).
+  * `SUBMITTING` → status check first ([[ADR 0009|ADR-0009-Transmission-via-phoss-AP]]); in Redis mode push again with the same message ID ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
 * The instance ID (`lease_owner`) is configurable and defaults to host name plus a random suffix created at start.
 * Operator actions in the UI (start a run for a period, release a held run, new generation after `INVALID` / `FAILED` / for a replacement) only insert or update rows; the worker does the work.
 

@@ -16,6 +16,8 @@ Facts from phoss AP 0.15.0-SNAPSHOT (`OutboundController`, `/api/outbound`, prot
 
 ## Decision
 
+This is the default transmission mode (`peppol.collector.transmission.mode=phossap`); the alternative is the hand-off into a Redis list ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
+
 * The collector implements `IPeppolReportSenderCallback` with ph-httpclient: `POST /api/outbound/submit/...` with the values above, taken from the collector configuration ([[Configuration]]), and the report XML as body.
 * The SBDH instance ID is created by the collector (UUID) and stored in `rc_run` with state `SUBMITTING` **before** the call.
 * Interpretation of the response:
