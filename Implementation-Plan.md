@@ -19,6 +19,12 @@ The plan reuses the verified building blocks of phorm-uploader (Spring Boot + ph
 
 Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. None blocks phases 0 to 6 (phase 3b is tested with a test producer until U10 exists); U3 is needed for a clean phase 7, U6 for reliable delivery from phoss AP, U10 for real APs on the Redis channel.
 
+## Later (after v1)
+
+| Topic | Content |
+|-------|---------|
+| Active notification | Notify operators on `INVALID`, `FAILED`, runs sent late, silent sources, blocked runs from day 11 and late items before the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]). v1 shows all of these on the dashboard and in the log only; the events are collected in one place in the code so that a notifier interface (e-mail first, other channels as implementations) can be added without touching the worker ([[Open Questions\|Open-Questions]] Q7). |
+
 ## Testing
 
 * Unit tests for the ingest checks (every rejection reason, version handling) and for the state machine (every transition, lease conflicts).

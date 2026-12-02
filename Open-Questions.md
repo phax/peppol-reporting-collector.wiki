@@ -22,12 +22,12 @@
 | Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Transmission-via-phoss-AP]]) |
 | Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a delivered report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `DELIVERED` or `HANDED_OVER`; reports and sending reports are kept forever |
+| Q7: notifications | v1: dashboard and log only, `/ready` stays green; active notification (e-mail or other channels) is planned for a later version ([[Implementation Plan\|Implementation-Plan]]) |
 
 ## Open
 
 | # | Question | Impact | Current assumption |
 |---|----------|--------|--------------------|
-| Q7 | Should the collector notify by e-mail or another channel on `INVALID`, `FAILED`, silent sources? | Phase 7 / 8 | Dashboard, log and `/ready` stay green; notification interface as a later extension |
 | Q8 | Items with a document type that is not eligible for reporting: reject or accept and ignore? The client skips them anyway. | [[Ingest API\|Ingest-API]] | Reject with reason |
 | Q9 | A duplicate (same source ID and item ID) with different content: ignore, or reject? | [[Ingest API\|Ingest-API]] | Ignore, first version wins, counted as duplicate |
 | Q10 | Test database: Docker Compose (PostgreSQL, MySQL, MongoDB, Redis) or Testcontainers? | Phase 2 | Docker Compose, like peppol-reporting |
