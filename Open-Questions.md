@@ -54,6 +54,7 @@
 | Q34: status query timing | Every 15 minutes until final, at most 30 days after the hand-over, both configurable ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Q35: APs other than phoss AP | Need their own profile as extension jar, or the Redis hand-off with a consumer ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Q36: maximum report size | "We need 100mb at least for Peppol": every report storage must accept at least 100 MB ([[ADR 0008\|ADR-0008-Report-Storage]], [[Upstream Tasks\|Upstream-Tasks]] U15) |
+| Q37: how to store large reports | GZip "everywhere" (every storage, report and sending report), "we need the indicator" per entry, "add to the existing flyway migration" (`V3`, not yet released) ([[ADR 0008\|ADR-0008-Report-Storage]], [peppol-ap-support#9](https://github.com/phax/peppol-ap-support/issues/9)) |
 
 ## Open
 
