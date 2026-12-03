@@ -84,7 +84,7 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | ph-oton | 10.9.0 |
 | ph-oton-bootstrap5 | 1.0.3 |
 | peppol-commons | 13.4.0 |
-| peppol-reporting | 5.0.0 |
+| peppol-reporting | 5.0.1 (in progress; needed for one shared MongoDB client, [[ADR 0007\|ADR-0007-Database-Access]]) |
 | peppol-ap-support (`peppol-reporting-support`) | 2.6.0 (in progress; needed for the reader interface) |
 | Flyway | 13.13.0 |
 | MongoDB Java driver (`mongodb-driver-sync`) | 5.15.0 (as `peppol-reporting-backend-mongodb`) |
