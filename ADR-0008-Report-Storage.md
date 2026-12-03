@@ -29,7 +29,17 @@ Status: Accepted (owner request, 2026-12-02: "use peppol-ap-support for the stor
 * **Link run → report**: `getPeppolReport (rc_run.report_id)` and `getPeppolReportingSendingReport (rc_run.sending_report_id)` of `IPeppolReportStorageReader`.
 * The transmission goes through `sendPeppolReport` with an `IPeppolReportSenderCallback` adapter around the configured sending profile ([[ADR 0017|ADR-0017-Sending-Profiles]]), so the sending report is stored the standard way. The adapter keeps the profile's own result (handed over or not, error text) for `rc_run`, because `SENDING_FAILED` carries no detail; it throws when the profile did not hand the report over.
 * File storage is not offered in v1.
-* Memory: the accumulators of peppol-reporting keep the distinct end users of a month in memory, as in phoss AP. Sizing guidance comes from a load test in peppol-reporting ([[Upstream Tasks|Upstream-Tasks]] U13) and goes into the operator documentation.
+* Memory and size, from the load test of peppol-reporting 5.0.1 ([[Upstream Tasks|Upstream-Tasks]] U13, README "Sizing guidance"; 7 document types, 20 countries, 500 other service providers):
+
+  | Items per month | Distinct end users | EUSR heap | EUSR XML | TSR heap | TSR XML |
+  |-----------------|--------------------|-----------|----------|----------|---------|
+  | 100 000 | 10 000 | 4 MB | 140 KB | 2 MB | 10 MB |
+  | 1 000 000 | 100 000 | 28 MB | 141 KB | 5 MB | 25 MB |
+  | 10 000 000 | 1 000 000 | 328 MB | 142 KB | 8 MB | 37 MB |
+
+  * The EUSR accumulator needs about 350 bytes per distinct end user (before 5.0.1 about 1.3 KB); the collector needs peppol-reporting 5.0.1 for this too. The heap figures go into the operator documentation.
+  * The TSR XML grows with the number of distinct combinations of other service provider, document type, process and countries, and can exceed 16 MB. The report and the sending report are each held as a `String` during validation, storage and hand-over.
+  * **Storage limit**: MySQL stores the report in `MEDIUMTEXT` (at most 16 777 215 bytes, migration `V2` of peppol-reporting-support), and `PeppolReportStorageMongoDB` stores the XML inline in a document (BSON limit 16 MB). A TSR above 16 MB therefore cannot be stored on MySQL or MongoDB; PostgreSQL (`text`) is not affected. Needs a fix in peppol-ap-support ([[Upstream Tasks|Upstream-Tasks]] U15) before slice 2 (MySQL, MongoDB). Until then a failed storage keeps the run in `PLANNED` with `STORAGE_FAILED`, so it is visible on the dashboard and not lost.
 
 ## Consequences
 
