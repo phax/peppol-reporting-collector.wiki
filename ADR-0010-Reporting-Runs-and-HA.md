@@ -22,7 +22,7 @@ Status: Proposed
 | `CREATED` | Report built, valid, stored | → `SUBMITTING` (unless `hold`, and only when the previous generation of the same report type is final, [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `INVALID` | Schematron errors; report stored with `repvalid = false`, never sent | final, alert |
 | `SUBMITTING` | Message ID stored, hand-over in progress, refused or unclear | → `HANDED_OVER` |
-| `HANDED_OVER` | The sending endpoint answered with an accepted status code ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]), or the element was pushed to the Redis out list ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); no further feedback | final |
+| `HANDED_OVER` | The sending profile handed the report over ([[ADR 0017\|ADR-0017-Sending-Profiles]]), e.g. phoss AP answered 200 or 422 ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]) or the element was pushed to the Redis out list ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); the delivery status of the AP is kept apart from the state | final |
 | `FAILED` | A replacement that was not handed over before the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) | final, alert |
 
 * **No leader.** Every instance runs the same worker loop (default every minute):
@@ -32,7 +32,7 @@ Status: Proposed
   3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
 * An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
   * `PLANNED` → building again only creates another stored report (insert-only storage) - acceptable, the UI shows the latest.
-  * `SUBMITTING` → send or push again with the same message ID; a second transmission of the identical report is accepted ([[ADR 0009|ADR-0009-Transmission-via-HTTP]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
+  * `SUBMITTING` → `sendReport` of the profile again with the same message ID; a second transmission of the identical report is accepted ([[ADR 0009|ADR-0009-Sending-Profile-phoss-AP]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
 * The instance ID (`lease_owner`) is configurable and defaults to host name plus a random suffix created at start.
 * Operator actions in the UI (start a run for a period, release a held run, new generation after `INVALID` / `FAILED` / for a replacement) only insert or update rows; the worker does the work.
 
@@ -46,4 +46,4 @@ Status: Proposed
 
 * The monthly trigger is just "insert the runs of the previous month", idempotent through the unique key; it can run on every instance.
 * The lease length must be longer than the longest step (report creation for a large month, a synchronous AS4 send in the AP); default 10 minutes. While a step runs, a heartbeat thread of the instance extends the lease every `lease / 3` (`... SET lease_until = ? WHERE id = ? AND lease_owner = ?`); this also covers a request that blocks during a synchronous AS4 send. If the extension finds no row, the lease was lost: the step's result is not written, and the run continues on the instance that holds it.
-* There is no status polling: the collector's knowledge of a report ends at `HANDED_OVER` (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q13).
+* The run state ends at `HANDED_OVER` (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q13). A sending profile with a status query adds the AP's delivery status (`rc_run.delivery_status`) for the display and the replacement gate only; it never changes the state and never triggers a resend (owner decision, 2026-12-03, Q29, [[ADR 0017|ADR-0017-Sending-Profiles]]). The status queries are claimed like a step, so only one instance queries a run at a time.

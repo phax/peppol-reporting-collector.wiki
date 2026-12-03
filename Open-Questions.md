@@ -12,14 +12,14 @@
 | Item ID | The AP's transaction ID, as phoss AP passes it to `storeReportingItem` |
 | Batch semantics | All or nothing, rejected items listed with a reason |
 | Who stores the created reports | The collector, with peppol-reporting-support ([[ADR 0008\|ADR-0008-Report-Storage]]) |
-| Who sends | A phoss AP (default), or any consumer of a Redis list |
+| Who sends | The AP behind the sending profile: phoss AP (default), any consumer of a Redis list, or another AP through an extension ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Redis ingestion | Redis lists, the collector takes elements with `BLPOP` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
 | Redis report hand-off | `LPUSH` into a list, hand-off only, no feedback ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]); Redis has no `BLPUSH` command |
 | Q1: item storage | Own table / collection layout, on PostgreSQL, MySQL and MongoDB ([[ADR 0006\|ADR-0006-Item-Storage]], [[ADR 0007\|ADR-0007-Database-Access]]) |
 | Q2: schedule and deadline | Same rules as phoss AP (day 1 to 15), default **day 3** to spread the load; deadline end of day 15 of the following month, taken as UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q3: replacement reports | Allowed during the regular submitting period, i.e. until the deadline; OpenPeppol processes only the latest received report ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q4: API tokens | One token per source, created in the UI ([[ADR 0005\|ADR-0005-Authentication]]) |
-| Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q5: test receiver | `9915:helger` by default on the test network, configurable; production is always `9925:be0848934496` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]) |
 | Q21: report not sent before the deadline | Send it late anyway ("at least we tried"), marked as sent late; replacements of a handed-over report stay refused after the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q6: retention | Items (with end user IDs) are deleted 13 months (configurable) after both reports of their period reached `HANDED_OVER`; reports and sending reports are kept forever |
 | Q7: notifications | v1: dashboard and log only, `/ready` stays green; active notification (e-mail or other channels) is planned for a later version ([[Implementation Plan\|Implementation-Plan]]) |
@@ -29,20 +29,25 @@
 | Q10: test databases | Docker Compose, like peppol-reporting (PostgreSQL, MySQL, MongoDB as single-node replica set, Redis); no Testcontainers ([[ADR 0007\|ADR-0007-Database-Access]]) |
 | Q11: configuration prefix and package | As proposed: `peppol.collector.` and `com.helger.peppol.reportingcollector` ([[ADR 0013\|ADR-0013-Configuration]]) |
 | Q12: UI languages | English only ([[Implementation Plan\|Implementation-Plan]]) |
-| Q13: delivery feedback | No status polling and no MLS feedback: delivery is the job of the AP; a report is final when it is handed over ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]], [[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
+| Q13: delivery feedback | No MLS feedback: delivery is the job of the AP; a run is final when it is handed over ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]). Refined by Q29: a profile's status query is shown and gates replacements, without changing the run state |
 | Q14: items the AP could not deliver | No collector function: the AP replays them later ([[Upstream Tasks\|Upstream-Tasks]] U6), and they arrive as late items ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | Q15: new item version after the MLS outcome | No timeline known; v1 supports item version 1 only ([[ADR 0012\|ADR-0012-Format-Versions]]) |
 | Q16: `BLPOP` loss window | Keep `BLPOP` and document the gap; no `BLMOVE` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
 | Q17: Redis lists | One list per source ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
-| Q18: AP-side Redis pusher, sending API | Outside phoss AP: a new backend in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U10). The collector also works without phoss AP, so the sending API is configurable: `POST` or `PUT`, URL, custom headers, with or without SBDH ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q18: AP-side Redis pusher, sending API | Outside phoss AP: a new backend in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U10). The collector also works without phoss AP: originally through a configurable sending API; replaced on 2026-12-03 by sending profiles (Q28) |
 | Q19: Redis out list format | JSON version 1 as proposed, report XML as string ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
-
-| Q22: replacement overtaken by an older generation | Optional, configurable status check (URL template, JSON pointer, final values), used only to gate replacements; without it the operator confirms ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q22: replacement overtaken by an older generation | A replacement is handed over only when the previous generation is final according to the status query of the sending profile; for a profile without status query the operator confirms ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Q23: source still sending its own reports | Mandatory checklist per source; the operator confirms that the source's own reporting is off, the dashboard shows an error until then ([[Ingest API\|Ingest-API]]) |
 | Q24: scope of v1 | First releasable slice: PostgreSQL, HTTP ingest, HTTP sending; MySQL, MongoDB, Redis ingest, Redis hand-off and telemetry follow as separate phases ([[Implementation Plan\|Implementation-Plan]]) |
 | Run ↔ report link | By the storage ID, which peppol-reporting-support returns with a result type that names the failure cause ([[ADR 0008\|ADR-0008-Report-Storage]], [[Upstream Tasks\|Upstream-Tasks]] U14) |
 | Memory of the report creation | Load test in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U13) |
 | Observability | ph-telemetry, as the other projects, in a late phase ([[Implementation Plan\|Implementation-Plan]]) |
+| Sending profiles | "separate 'profiles' with an interface for actual 'report sending'": phoss AP is one implementation, Redis another, "and others may follow"; the interface has the sending and the async status query; Redis has no status - "we have to trust" (2026-12-03, [[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| Q26: how profile implementations are added | SPI via `ServiceLoader` ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |
+| Q27: custom extensions | "a separate 'custom extensions' option like we have for phoss-ap": SPI module, ZIP layout, `LOADER_PATH=/ext`, demo module ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |
+| Q28: generic configurable HTTP sending | Dropped; other APs need a profile extension or the Redis hand-off ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| Q29: use of the status query | Replacement gate and display on the dashboard; the run state still ends at `HANDED_OVER`, no automatic resend ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| Q30: profiles per deployment | Exactly one, `peppol.collector.sending.profile`; the profile ID is stored per run ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 
 ## Open
 

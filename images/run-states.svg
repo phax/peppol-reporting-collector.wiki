@@ -36,8 +36,8 @@
     <text x="163" y="203">valid, stored</text>
     <text x="366" y="176">message</text>
     <text x="366" y="203">ID saved</text>
-    <text x="580" y="176">accepted status code</text>
-    <text x="580" y="203">or LPUSH done</text>
+    <text x="580" y="176">handed over by the</text>
+    <text x="580" y="203">sending profile</text>
     <text x="287" y="262" text-anchor="end">Schematron errors</text>
     <text x="535" y="250">replacement not</text>
     <text x="535" y="265">handed over by</text>
@@ -51,7 +51,7 @@
     <text x="680" y="305">by the instance that holds the lease.</text>
     <text x="680" y="325">Mode "create only" stops at CREATED</text>
     <text x="680" y="340">until an operator releases the run.</text>
-    <text x="680" y="360">No status polling after HANDED_OVER:</text>
-    <text x="680" y="375">delivery is the job of the AP.</text>
+    <text x="680" y="360">After HANDED_OVER the status query of the</text>
+    <text x="680" y="375">profile only shows the AP's delivery status.</text>
   </g>
 </svg>

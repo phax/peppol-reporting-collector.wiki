@@ -13,7 +13,7 @@ Status: Accepted for prefix and package (owner decision, 2026-12-02, [[Open Ques
 * The keys of the libraries keep their own names: `peppol.report.jdbc.*` / `peppol.report.flyway.*` for the report storage.
   The collector's own database keys `peppol.collector.jdbc.*` / `peppol.collector.flyway.*`; the `peppol.report.jdbc.*` keys default to the same database, as in phoss AP.
 * Spring Boot keys (`server.port`, ...) stay Spring Boot keys.
-* Secrets (phoss AP token, database passwords) only from configuration or environment, never shown in the UI or logged.
+* Secrets (the token of the sending profile, database passwords) only from configuration or environment, never shown in the UI or logged.
 * Source tokens are not configuration: they are created in the UI and stored as hashes ([[ADR 0005|ADR-0005-Authentication]]).
 
 ## Consequences

@@ -39,7 +39,7 @@ The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat
 
 ## Redis
 
-Needed when the Redis ingestion or the Redis transmission mode is on. Client: Jedis 8.1.0 (the version of peppol-reporting).
+Needed when the Redis ingestion or the sending profile `redis` is on. Client: Jedis 8.1.0 (the version of peppol-reporting).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
@@ -76,26 +76,32 @@ Needed when the Redis ingestion or the Redis transmission mode is on. Client: Je
 | `peppol.collector.worker.lease` | `10m` | Lease length |
 | `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
 
-## Transmission
+## Sending
+
+The report is handed over by exactly one sending profile ([[ADR 0017\|ADR-0017-Sending-Profiles]]).
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.transmission.mode` | `http` | `http` ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]: request to a configurable sending API) or `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`); no feedback in either mode |
+| `peppol.collector.sending.profile` | `phoss-ap` | ID of the sending profile: `phoss-ap` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]), `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`) or the ID of an extension ([[ADR 0016\|ADR-0016-Runtime-Extensions]]); the start fails if no profile with this ID is on the classpath |
+| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error |
+| `peppol.collector.sending.status-interval` | `15m` | How often the delivery status of a handed-over run is queried, for profiles with a status query |
+| `peppol.collector.sending.status-max-age` | `30d` | No further status query this long after the hand-over |
+| `peppol.collector.sending.<profile ID>.*` | | Keys of the profile, passed as key prefix to `initFromConfiguration` |
 
-## Sending API
-
-Needed for the transmission mode `http` (owner decision, [[Open Questions\|Open-Questions]] Q18). Examples for phoss AP are in [[ADR 0009\|ADR-0009-Transmission-via-HTTP]].
+### Profile `phoss-ap`
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.http.method` | `POST` | `POST` or `PUT` |
-| `peppol.collector.http.url` | none, mandatory in mode `http` | URL template; placeholders `{senderid}`, `{receiverid}`, `{doctypeid}`, `{processid}`, `{c1cc}`, `{messageid}`, `{reporttype}`, `{period}`, `{generation}`, each URL-encoded |
-| `peppol.collector.http.header.<name>` | none | Any number of request headers, e.g. `peppol.collector.http.header.X-Token`; values are secrets |
-| `peppol.collector.http.sbdh` | `false` | `false`: body is the report XML; `true`: body is an SBD built by the collector, with the message ID as SBDH instance identifier |
-| `peppol.collector.http.accepted-status` | `2xx` | Status codes that mean "handed over", comma-separated codes or classes (phoss AP: `2xx,422`) |
-| `peppol.collector.http.status.url` | none | Optional status check, URL template; gates replacements only ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]], Q22) |
-| `peppol.collector.http.status.header.<name>` | the headers of the sending API | Headers of the status request |
-| `peppol.collector.http.status.json-pointer` | `/status` | Where the status is in the JSON response |
-| `peppol.collector.http.status.final-values` | none, mandatory with a status URL | Comma-separated final status values (phoss AP: `sent,rejected,permanently_failed`) |
-| `peppol.collector.http.alert-after` | `5` | Failed attempts after which a run in `SUBMITTING` is shown as error |
-| `peppol.collector.http.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover a synchronous AS4 send |
+| `peppol.collector.sending.phoss-ap.url` | none, mandatory | Base URL of the phoss AP, e.g. `https://ap.example.org`; `/api/outbound/...` is appended |
+| `peppol.collector.sending.phoss-ap.token` | none, mandatory | Value of the `X-Token` header (`phase4.api.requiredtoken` of the AP); secret |
+| `peppol.collector.sending.phoss-ap.http.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover a synchronous AS4 send |
+
+### Profile `redis`
+
+No own keys: it uses the [Redis](#redis) connection and pushes to `<key-prefix>out`.
+
+## Extensions
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| Environment variable `LOADER_PATH` (or `-Dloader.path`) | Docker image: `/ext` | Directories or jars added to the classpath at start (Spring Boot `PropertiesLauncher`); extensions and extra JDBC drivers go there ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |

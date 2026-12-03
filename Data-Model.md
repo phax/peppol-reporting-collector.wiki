@@ -63,16 +63,17 @@ Constraints and indexes:
 | `report_type` | `varchar(12)` | `EPeppolReportType` ID: `tsr10` or `eusr11` |
 | `generation` | `smallint` | 1 for the regular report, 2+ for replacements and retries |
 | `state` | `varchar(16)` | `PLANNED`, `CREATED`, `INVALID`, `SUBMITTING`, `HANDED_OVER`, `FAILED` ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
-| `transmission_mode` | `varchar(16)` NULL | `http` or `redis`, set when the run enters `SUBMITTING` ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]], [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
+| `sending_profile` | `varchar(64)` NULL | ID of the sending profile (`phoss-ap`, `redis` or an extension), set when the run enters `SUBMITTING` ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | `hold` | `boolean` | Mode "create only": the worker stops at `CREATED` until an operator releases the run |
 | `item_count` | `int` NULL | Items read for the report |
 | `items_until_dt` | `timestamp(3)` NULL | Highest `received_dt` included - everything received later is "late" |
 | `report_id` | `varchar(255)` NULL | ID of the stored report in peppol-reporting-support (opaque) ([[ADR 0008\|ADR-0008-Report-Storage]]) |
 | `sending_report_id` | `varchar(255)` NULL | ID of the stored sending report (opaque) |
-| `ap_status` | `varchar(32)` NULL | Last value of the optional status check, only used to gate the next generation ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
-| `release_confirmed_by` | `varchar(64)` NULL | Operator who confirmed (no status check) or forced the hand-over of a replacement |
-| `sbdh_instance_id` | `varchar(64)` NULL | Message ID, created before the hand-over: SBDH instance identifier (HTTP mode) or `messageid` of the pushed element (Redis mode) |
-| `http_status` | `smallint` NULL | Status code of the last request in HTTP mode |
+| `delivery_status` | `varchar(16)` NULL | `IN_PROGRESS`, `SENT`, `FAILED` or `UNKNOWN` from the status query of the profile; NULL for a profile without status query. Display and replacement gate only ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| `delivery_status_raw` | `varchar(64)` NULL | The AP's own value, e.g. `permanently_failed` |
+| `delivery_status_dt` | `timestamp(3)` NULL | Time of the last successful status query |
+| `release_confirmed_by` | `varchar(64)` NULL | Operator who confirmed (profile without status query) or forced the hand-over of a replacement |
+| `sbdh_instance_id` | `varchar(64)` NULL | Message ID, created before the hand-over: SBDH instance identifier (`phoss-ap`) or `messageid` of the pushed element (`redis`) |
 | `lease_owner` | `varchar(64)` NULL | Instance ID holding the run |
 | `lease_until` | `timestamp(3)` NULL | |
 | `attempt_count` | `int` | |
