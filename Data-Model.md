@@ -66,6 +66,7 @@ Constraints and indexes:
 | `hold` | `boolean` | Mode "create only": the worker stops at `CREATED` until an operator releases the run |
 | `item_count` | `int` NULL | Items read for the report |
 | `items_until_dt` | `timestamp(3)` NULL | Highest `received_dt` included - everything received later is "late" |
+| `report_creation_dt` | `timestamp(3)` NULL | Creation time of the stored report (`PeppolReportData.getReportCreationDT ()`), the link to the report storage ([[ADR 0008\|ADR-0008-Report-Storage]]) |
 | `sbdh_instance_id` | `varchar(64)` NULL | Message ID, created before the hand-over: SBDH instance identifier (HTTP mode) or `messageid` of the pushed element (Redis mode) |
 | `http_status` | `smallint` NULL | Status code of the last request in HTTP mode |
 | `lease_owner` | `varchar(64)` NULL | Instance ID holding the run |
@@ -93,4 +94,4 @@ Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - crea
 ## Reports
 
 The report XML and the sending report are **not** in `rc_run`; they are stored by peppol-reporting-support in the `report` schema.
-Linking a run to its stored report needs a read API in peppol-reporting-support ([[Upstream Tasks|Upstream-Tasks]] U3).
+A run is linked to its stored report through `rc_run.report_creation_dt` and `IPeppolReportStorageReader` of peppol-reporting-support 2.6.0 ([[ADR 0008|ADR-0008-Report-Storage]]).

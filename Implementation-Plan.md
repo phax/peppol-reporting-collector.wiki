@@ -17,7 +17,7 @@ The plan reuses the verified building blocks of phorm-uploader (Spring Boot + ph
 | 7 | UI (English only, [[Open Questions\|Open-Questions]] Q12) | Dashboard (current and last periods with their deadline, per source last submission, silent sources, late items), runs with report XML and sending report, replacements until the deadline, hold / release ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) | All operator actions possible without SQL |
 | 8 | Hardening + docs | `/ping` and `/ready` (database reachable, migrations done, sending API not part of it), request limits, CSRF / headers review, retention job (items 13 months after the hand-over, [[ADR 0006\|ADR-0006-Item-Storage]]), Docker image, user documentation on this wiki | Security review done |
 
-Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. None blocks phases 0 to 6 (phase 3b is tested with a test producer until U10 exists); U3 is needed for a clean phase 7, U6 for the replay of undelivered items by phoss AP (Q14), U10 for real APs on the Redis channel.
+Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. None blocks phases 0 to 6 (phase 3b is tested with a test producer until U10 exists); peppol-ap-support 2.6.0 (U3, U5) is needed from phase 4 on, U6 for the replay of undelivered items by phoss AP (Q14), U10 for real APs on the Redis channel.
 
 ## Later (after v1)
 
