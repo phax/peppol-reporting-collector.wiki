@@ -4,6 +4,7 @@ Status: Proposed ([[ADR 0004|ADR-0004-Ingest-API]])
 
 The collector implements the **server side** of the protocol whose client side is `peppol-reporting-backend-httpclient` (peppol-reporting 5.0.0).
 The JSON formats are defined by peppol-reporting (package `com.helger.peppol.reporting.api.envelope`); the collector uses the same classes to read the request and write the response, so both sides cannot drift apart.
+The machine-readable description is served by the collector itself at `/openapi/v3/api-docs` (JSON) and `/openapi/v3/api-docs.yaml`, as phoss AP does ([[ADR 0004|ADR-0004-Ingest-API]]).
 
 ![Ingest flow](images/ingest-flow.png)
 
@@ -65,7 +66,7 @@ peppol.reporting.schedule.enabled=false
 | `seatid` | 1 to 64 characters (`MAX_LEN_SEAT_ID`) |
 | `sourceid` | 1 to 64 characters (`MAX_LEN_SOURCE_ID`) |
 | `data` | 1 to 100 entries (`MAX_ITEMS`), item IDs unique within the envelope |
-| `data[].id` | 1 to 128 characters (`PeppolReportingItemWithID.MAX_LEN_ITEM_ID`; the README says 64, see [[Upstream Tasks\|Upstream-Tasks]] U1); phoss AP uses its transaction ID |
+| `data[].id` | 1 to `PeppolReportingItemWithID.MAX_LEN_ITEM_ID` characters (128 in peppol-reporting 5.0.0); the collector uses the constant, never its own number, so the limit follows peppol-reporting (owner decision, 2026-12-03, resolves [[Upstream Tasks\|Upstream-Tasks]] U1); phoss AP uses its transaction ID |
 | `data[].item` | complete according to `PeppolReportingItem.Builder.isComplete` (lengths, country codes, `c4cc` only and always for `recv`) |
 
 ## Checks

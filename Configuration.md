@@ -13,6 +13,7 @@ Secrets are only read from configuration and never shown in the UI or written to
 | `global.production` | `false` | ph-oton production mode |
 | `global.datapath` | `generated/` (Docker: `/var/peppol-reporting-collector/data/`) | ph-oton data: UI users, roles, audit |
 | `server.port` | `8080` | HTTP port (Spring Boot) |
+| `springdoc.api-docs.path` | `/openapi/v3/api-docs` | OpenAPI description of the ingest API (also `.yaml`), as phoss AP |
 
 ## Service provider
 

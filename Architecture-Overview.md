@@ -111,7 +111,7 @@ Single Maven module `peppol-reporting-collector` (groupId `com.helger.peppol`, p
 | Package | Content |
 |---------|---------|
 | `...config` | `CollectorConfig` (typed access to the ph-config keys) |
-| `...api` | Ingest REST controller, `/ping`, `/ready` |
+| `...api` | Ingest REST controller, `/ping`, `/ready`, `OpenApiConfig` (springdoc, as phoss AP) |
 | `...source` | Source registry, token hashing and check |
 | `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
 | `...run` | Run DB manager, scheduler, worker, state machine |
