@@ -48,6 +48,11 @@
 | Q28: generic configurable HTTP sending | Dropped; other APs need a profile extension or the Redis hand-off ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Q29: use of the status query | Replacement gate and display on the dashboard; the run state still ends at `HANDED_OVER`, no automatic resend ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 | Q30: profiles per deployment | Exactly one, `peppol.collector.sending.profile`; the profile ID is stored per run ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| Q31: replacements with the `redis` profile | "we have to trust" covers the delivery, not the order: every replacement needs the operator's confirmation ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
+| Q32: extension points | Besides the sending profile: startup check, notification handler (the notifier of Q7) and lifecycle events, as in phoss AP ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |
+| Q33: phoss AP endpoint | `/api/outbound/submit/...` only (phoss AP builds the SBDH), `custom1=peppol-reporting-collector` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]) |
+| Q34: status query timing | Every 15 minutes until final, at most 30 days after the hand-over, both configurable ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
+| Q35: APs other than phoss AP | Need their own profile as extension jar, or the Redis hand-off with a consumer ([[ADR 0017\|ADR-0017-Sending-Profiles]]) |
 
 ## Open
 

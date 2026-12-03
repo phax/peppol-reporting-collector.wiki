@@ -1,6 +1,6 @@
 # ADR 0016 - Runtime extensions via ServiceLoader SPIs and `/ext`
 
-Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"); the list of extension points beyond the sending profile is proposed
+Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"; Q32: the startup check, notification and lifecycle SPIs)
 
 ## Context
 
@@ -33,9 +33,9 @@ Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]
   | SPI | Purpose | Cardinality | Status |
   |-----|---------|-------------|--------|
   | `IReportSendingProfileProviderSPI` | Creates the sending profile ([[ADR 0017\|ADR-0017-Sending-Profiles]]) | One, selected by `peppol.collector.sending.profile` | Accepted (Q26) |
-  | `ICollectorStartupCheckSPI` | Checks configuration and environment on start; an error stops the start, a warning is logged (as `IAPStartupCheckSPI`) | Many | Proposed |
-  | `ICollectorNotificationHandlerSPI` | Failure callbacks: run `INVALID` or `FAILED`, run sent late, hand-over failed `alert-after` times, delivery status `FAILED`, silent source, run blocked from day 11, source checklist not confirmed, late items before the deadline | Many | Proposed |
-  | `ICollectorLifecycleEventSPI` | Success callbacks: envelope stored, run created, run handed over, delivery status changed | Many | Proposed |
+  | `ICollectorStartupCheckSPI` | Checks configuration and environment on start; an error stops the start, a warning is logged (as `IAPStartupCheckSPI`) | Many | Accepted (Q32) |
+  | `ICollectorNotificationHandlerSPI` | Failure callbacks: run `INVALID` or `FAILED`, run sent late, hand-over failed `alert-after` times, delivery status `FAILED`, silent source, run blocked from day 11, source checklist not confirmed, late items before the deadline | Many | Accepted (Q32) |
+  | `ICollectorLifecycleEventSPI` | Success callbacks: envelope stored, run created, run handed over, delivery status changed | Many | Accepted (Q32) |
 
   * The notification SPI is the "notifier interface" planned for active notification ([[Open Questions|Open-Questions]] Q7): v1 calls it, a mail implementation can follow as an extension without changing the worker.
   * Telemetry (phase 13) can be built as a lifecycle / notification implementation, as `phoss-ap-otel` is in phoss AP.

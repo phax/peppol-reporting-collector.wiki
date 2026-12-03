@@ -1,6 +1,6 @@
 # ADR 0017 - Sending profiles
 
-Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]: sending profiles behind one interface with "the sending feature and the async 'query status'"; Q28: the generic configurable HTTP sending is dropped; Q29: the status query gates replacements and is shown on the dashboard; Q30: exactly one profile per deployment; Q26: implementations via SPI); the interface details below are proposed
+Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]: sending profiles behind one interface with "the sending feature and the async 'query status'"; Q28: the generic configurable HTTP sending is dropped; Q29: the status query gates replacements and is shown on the dashboard; Q30: exactly one profile per deployment; Q26: implementations via SPI; Q31: replacements with a profile without status query need the operator's confirmation; Q34: status query every 15 minutes, at most 30 days; Q35: other APs need an extension or the Redis hand-off); the exact method signatures below are proposed
 
 ## Context
 

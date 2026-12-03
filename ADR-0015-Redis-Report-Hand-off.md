@@ -1,6 +1,6 @@
 # ADR 0015 - Sending profile `redis`: hand-off through a Redis list (LPUSH, no feedback)
 
-Status: Accepted (owner, 2026-12-02: "LPUSH for sending the reports", "hand-off only, no feedback"; duplicate contract Q20; message format Q19 "as proposed"; 2026-12-03: a sending profile without status - "we have to trust", [[ADR 0017|ADR-0017-Sending-Profiles]])
+Status: Accepted (owner, 2026-12-02: "LPUSH for sending the reports", "hand-off only, no feedback"; duplicate contract Q20; message format Q19 "as proposed"; 2026-12-03: a sending profile without status - "we have to trust", [[ADR 0017|ADR-0017-Sending-Profiles]]; Q31: every replacement needs the operator's confirmation)
 
 ## Context
 

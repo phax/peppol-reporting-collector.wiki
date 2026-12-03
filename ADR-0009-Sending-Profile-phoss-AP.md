@@ -1,6 +1,6 @@
 # ADR 0009 - Sending profile `phoss-ap`
 
-Status: Accepted (owner decisions: 2026-12-02, [[Open Questions|Open-Questions]] Q13: "No polling needed - job of the AP"; 2026-12-03: "'send via phoss AP' is one implementation" of the sending profiles, [[ADR 0017|ADR-0017-Sending-Profiles]]); the details below are proposed
+Status: Accepted (owner decisions: 2026-12-02, [[Open Questions|Open-Questions]] Q13: "No polling needed - job of the AP"; 2026-12-03: "'send via phoss AP' is one implementation" of the sending profiles, [[ADR 0017|ADR-0017-Sending-Profiles]]; Q33: `/submit` only, with `custom1=peppol-reporting-collector`; Q34: status query timing); the remaining details below are proposed
 
 Until 2026-12-03 this ADR described a generic, configurable HTTP sending API (method, URL template, headers, with or without SBDH, Q18). The owner dropped it in favour of sending profiles (Q28); the configurable variant is listed under "Alternatives considered" of [[ADR 0017|ADR-0017-Sending-Profiles]].
 
