@@ -93,5 +93,9 @@ Needed for the transmission mode `http` (owner decision, [[Open Questions\|Open-
 | `peppol.collector.http.header.<name>` | none | Any number of request headers, e.g. `peppol.collector.http.header.X-Token`; values are secrets |
 | `peppol.collector.http.sbdh` | `false` | `false`: body is the report XML; `true`: body is an SBD built by the collector, with the message ID as SBDH instance identifier |
 | `peppol.collector.http.accepted-status` | `2xx` | Status codes that mean "handed over", comma-separated codes or classes (phoss AP: `2xx,422`) |
+| `peppol.collector.http.status.url` | none | Optional status check, URL template; gates replacements only ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]], Q22) |
+| `peppol.collector.http.status.header.<name>` | the headers of the sending API | Headers of the status request |
+| `peppol.collector.http.status.json-pointer` | `/status` | Where the status is in the JSON response |
+| `peppol.collector.http.status.final-values` | none, mandatory with a status URL | Comma-separated final status values (phoss AP: `sent,rejected,permanently_failed`) |
 | `peppol.collector.http.alert-after` | `5` | Failed attempts after which a run in `SUBMITTING` is shown as error |
 | `peppol.collector.http.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover a synchronous AS4 send |

@@ -45,5 +45,5 @@ Status: Proposed
 ## Consequences
 
 * The monthly trigger is just "insert the runs of the previous month", idempotent through the unique key; it can run on every instance.
-* The lease length must be longer than the longest step (report creation for a large month, a synchronous AS4 send in the AP); default 10 minutes, extended while a step runs.
+* The lease length must be longer than the longest step (report creation for a large month, a synchronous AS4 send in the AP); default 10 minutes. While a step runs, a heartbeat thread of the instance extends the lease every `lease / 3` (`... SET lease_until = ? WHERE id = ? AND lease_owner = ?`); this also covers a request that blocks during a synchronous AS4 send. If the extension finds no row, the lease was lost: the step's result is not written, and the run continues on the instance that holds it.
 * There is no status polling: the collector's knowledge of a report ends at `HANDED_OVER` (owner decision, 2026-12-02, [[Open Questions|Open-Questions]] Q13).

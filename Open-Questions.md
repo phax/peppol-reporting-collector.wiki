@@ -37,6 +37,15 @@
 | Q18: AP-side Redis pusher, sending API | Outside phoss AP: a new backend in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U10). The collector also works without phoss AP, so the sending API is configurable: `POST` or `PUT`, URL, custom headers, with or without SBDH ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
 | Q19: Redis out list format | JSON version 1 as proposed, report XML as string ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) |
 
+| Q22: replacement overtaken by an older generation | Optional, configurable status check (URL template, JSON pointer, final values), used only to gate replacements; without it the operator confirms ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| Q23: source still sending its own reports | Mandatory checklist per source; the operator confirms that the source's own reporting is off, the dashboard shows an error until then ([[Ingest API\|Ingest-API]]) |
+| Q24: scope of v1 | First releasable slice: PostgreSQL, HTTP ingest, HTTP sending; MySQL, MongoDB, Redis ingest, Redis hand-off and telemetry follow as separate phases ([[Implementation Plan\|Implementation-Plan]]) |
+| Run ↔ report link | By the storage ID, which peppol-reporting-support returns with a result type that names the failure cause ([[ADR 0008\|ADR-0008-Report-Storage]], [[Upstream Tasks\|Upstream-Tasks]] U14) |
+| Memory of the report creation | Load test in peppol-reporting ([[Upstream Tasks\|Upstream-Tasks]] U13) |
+| Observability | ph-telemetry, as the other projects, in a late phase ([[Implementation Plan\|Implementation-Plan]]) |
+
 ## Open
 
-None at the moment. New questions get the next number (Q22).
+| # | Question | Impact | Current assumption |
+|---|----------|--------|--------------------|
+| Q25 | Completeness has no positive signal: a source that had no transactions looks like a source that cannot deliver. A watermark per source ("everything up to T delivered") in the envelope would fix it, but changes the protocol of peppol-reporting. | [[ADR 0011\|ADR-0011-Schedule-and-Late-Items]] | After v1; the silence warning stays |

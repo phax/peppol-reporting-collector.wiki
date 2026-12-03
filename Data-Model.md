@@ -26,6 +26,7 @@ With the Redis channel, Redis only holds data in transit - the lists `peppol:col
 | `created_dt` | `timestamp(3)` | |
 | `last_submission_dt` | `timestamp(3)` NULL | Last accepted envelope; shown in the UI, used for the completeness warning ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `last_exchange_dt` | `timestamp(3)` NULL | Latest `exchangedt` received |
+| `own_reporting_off_dt`, `own_reporting_off_by` | `timestamp(3)` NULL, `varchar(64)` NULL | When and by whom the operator confirmed that the source creates and sends no reports itself ([[Ingest API\|Ingest-API]], Q23) |
 
 ## `rc_item` - the reporting items
 
@@ -66,7 +67,10 @@ Constraints and indexes:
 | `hold` | `boolean` | Mode "create only": the worker stops at `CREATED` until an operator releases the run |
 | `item_count` | `int` NULL | Items read for the report |
 | `items_until_dt` | `timestamp(3)` NULL | Highest `received_dt` included - everything received later is "late" |
-| `report_creation_dt` | `timestamp(3)` NULL | Creation time of the stored report (`PeppolReportData.getReportCreationDT ()`), the link to the report storage ([[ADR 0008\|ADR-0008-Report-Storage]]) |
+| `report_id` | `varchar(255)` NULL | ID of the stored report in peppol-reporting-support (opaque) ([[ADR 0008\|ADR-0008-Report-Storage]]) |
+| `sending_report_id` | `varchar(255)` NULL | ID of the stored sending report (opaque) |
+| `ap_status` | `varchar(32)` NULL | Last value of the optional status check, only used to gate the next generation ([[ADR 0009\|ADR-0009-Transmission-via-HTTP]]) |
+| `release_confirmed_by` | `varchar(64)` NULL | Operator who confirmed (no status check) or forced the hand-over of a replacement |
 | `sbdh_instance_id` | `varchar(64)` NULL | Message ID, created before the hand-over: SBDH instance identifier (HTTP mode) or `messageid` of the pushed element (Redis mode) |
 | `http_status` | `smallint` NULL | Status code of the last request in HTTP mode |
 | `lease_owner` | `varchar(64)` NULL | Instance ID holding the run |
@@ -94,4 +98,4 @@ Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - crea
 ## Reports
 
 The report XML and the sending report are **not** in `rc_run`; they are stored by peppol-reporting-support in the `report` schema.
-A run is linked to its stored report through `rc_run.report_creation_dt` and `IPeppolReportStorageReader` of peppol-reporting-support 2.6.0 ([[ADR 0008|ADR-0008-Report-Storage]]).
+A run is linked to its stored report and sending report through `rc_run.report_id` / `sending_report_id` and `IPeppolReportStorageReader` of peppol-reporting-support 2.6.0 ([[ADR 0008|ADR-0008-Report-Storage]]).

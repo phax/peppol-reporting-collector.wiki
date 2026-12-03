@@ -29,6 +29,17 @@ peppol.reporting.httpclient.sourceid=5f0c6b1e-0a43-4d5c-9b0e-2c3e5c1f7a10
 peppol.reporting.schedule.enabled=false
 ```
 
+### Checklist for every source (mandatory)
+
+OpenPeppol processes only the **latest** report it receives for a period. A source AP that still creates and sends its own TSR / EUSR silently overrides the complete report of the collector whenever it sends later, and the collector cannot detect this (owner decision, 2026-12-03, [[Open Questions|Open-Questions]] Q23).
+
+1. Own report creation and sending switched off (phoss AP: `peppol.reporting.schedule.enabled=false`; other AP products: their equivalent).
+2. Reporting backend set to the collector (HTTP or Redis), with Seat ID and source ID.
+3. Token stored (HTTP) or Redis ACL user created (Redis).
+4. A test transaction shows up in "last submission" of the source.
+
+The source page shows this checklist; the operator confirms point 1 explicitly (`rc_source.own_reporting_off_dt`). The dashboard shows an error for every enabled source without this confirmation.
+
 ## Request
 
 `PeppolReportingEnvelope`, serialised by `PeppolReportingEnvelopeJsonHelper`:

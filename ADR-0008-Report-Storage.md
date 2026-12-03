@@ -21,13 +21,16 @@ Status: Accepted (owner request, 2026-12-02: "use peppol-ap-support for the stor
   * PostgreSQL / MySQL: `PeppolReportStorageSQL` in the collector database, schema `report` (the same layout as phoss AP);
   * MongoDB: `PeppolReportStorageMongoDB` in the collector database, collections `peppol-reports` and `peppol-reporting-sending-reports`.
 * The run state ([[ADR 0010|ADR-0010-Reporting-Runs-and-HA]]) is kept separately in `rc_run`, because the storage keeps no status.
-* The collector passes the storage wrapped in a small **recording decorator** (`IPeppolReportStorage` delegating to the real one) that remembers, per call, the `PeppolReportData` / `PeppolReportSendingReportData` handed in and the storage result. With it the worker tells the `FAILURE` cases apart:
-  * report stored with `isReportValid () = false` → state `INVALID`;
-  * storage failed, or nothing reached the storage (empty XML) → the step failed, the run stays `PLANNED` and is retried with back-off;
-  * report stored and valid → `CREATED`, and `rc_run.report_creation_dt` is set to the creation time of the stored `PeppolReportData`.
-* **Link run → report**: the UI finds the report of a run with `forEachPeppolReportInfo (period, type, ...)` and the entry whose creation time equals `rc_run.report_creation_dt`, then reads it with `getPeppolReport (ID)`. The same works for the sending report with `rc_run.submitted_dt`.
+* The `FAILURE` of `validateAndStore...` and `sendPeppolReport` has several causes, and the store methods do not return the new ID. Both are requested for 2.6.0 ([peppol-ap-support#8](https://github.com/phax/peppol-ap-support/issues/8); owner decision, 2026-12-03): a result type that names the cause, together with the storage ID. The worker then maps:
+  * report stored as invalid → state `INVALID`;
+  * empty XML or storage failed → the step failed, the run stays `PLANNED` and is retried with back-off;
+  * report stored and valid → `CREATED`, `rc_run.report_id` = the storage ID;
+  * sending failed → stays `SUBMITTING`; sent, sending report stored → `HANDED_OVER`, `rc_run.sending_report_id` = the storage ID; sent, but the sending report not stored → `HANDED_OVER` with a warning.
+* **Link run → report**: `getPeppolReport (rc_run.report_id)` and `getPeppolReportingSendingReport (rc_run.sending_report_id)` of `IPeppolReportStorageReader`.
+* Fallback if [peppol-ap-support#8](https://github.com/phax/peppol-ap-support/issues/8) is not in 2.6.0: a recording decorator around `IPeppolReportStorage` captures the data and the result of each store call, and the run is linked by the creation time of the stored report.
 * The transmission goes through `sendPeppolReport` with an `IPeppolReportSenderCallback` that calls the sending API ([[ADR 0009|ADR-0009-Transmission-via-HTTP]]) or pushes to Redis ([[ADR 0015|ADR-0015-Redis-Report-Hand-off]]), so the sending report is stored the standard way. If the callback succeeded but the sending report could not be stored, the run still becomes `HANDED_OVER` (the report is with the AP) and the log warns.
 * File storage is not offered in v1.
+* Memory: the accumulators of peppol-reporting keep the distinct end users of a month in memory, as in phoss AP. Sizing guidance comes from a load test in peppol-reporting ([[Upstream Tasks|Upstream-Tasks]] U13) and goes into the operator documentation.
 
 ## Consequences
 

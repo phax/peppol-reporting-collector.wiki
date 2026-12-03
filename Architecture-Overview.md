@@ -61,12 +61,13 @@ Details: [[ADR 0009|ADR-0009-Transmission-via-HTTP]], [[ADR 0010|ADR-0010-Report
 | Web / UI | Dashboard, runs, sources, items per period, users | ph-oton, ph-oton-bootstrap5 (`-pages`, `-uictrls`, `-stub`) |
 | Security | UI users, roles, login; API tokens per source | ph-oton-security; own token check ([[ADR 0005\|ADR-0005-Authentication]]) |
 | REST | Ingest API, `/ping`, `/ready` | Spring MVC (`@RestController`, as in phoss AP) |
-| Service | Item validation and deduplication, run scheduler and worker, phoss AP client | own code |
-| Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.0 (`peppol-reporting-api`, `peppol-reporting`) |
+| Service | Item validation and deduplication, run scheduler and worker, HTTP sender | own code |
+| Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.1 (`peppol-reporting-api`, `peppol-reporting`) |
 | Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.6.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL` or `PeppolReportStorageMongoDB`, read access via `IPeppolReportStorageReader`) |
 | Persistence | Items, sources, runs | PostgreSQL / MySQL: ph-db (`ph-db-jdbc`), Flyway; MongoDB: `mongodb-driver-sync` ([[ADR 0007\|ADR-0007-Database-Access]]) |
-| HTTP client | Calls to phoss AP | ph-httpclient |
+| HTTP client | Calls to the sending API and the optional status check | ph-httpclient |
 | Redis | Ingest consumer (`BLPOP`), report hand-off (`LPUSH`) | Jedis (`RedisClient`) |
+| Telemetry (late phase) | Metrics and traces | ph-telemetry with the OpenTelemetry binding, as phoss AP |
 | Host | Configuration, lifecycle, scheduling, packaging | Spring Boot, ph-config, Java 21 |
 
 ## Stack versions
