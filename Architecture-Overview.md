@@ -64,7 +64,7 @@ Details: [[ADR 0017|ADR-0017-Sending-Profiles]], [[ADR 0009|ADR-0009-Sending-Pro
 | Service | Item validation and deduplication, run scheduler and worker, sending profiles | own code |
 | Extensions | SPIs for sending profiles, startup checks, notifications and lifecycle events; jars from `LOADER_PATH` (`/ext`) | `java.util.ServiceLoader`, Spring Boot `PropertiesLauncher`, as phoss AP ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |
 | Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.1 (`peppol-reporting-api`, `peppol-reporting`) |
-| Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 2.6.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL` or `PeppolReportStorageMongoDB`, read access via `IPeppolReportStorageReader`) |
+| Report storage | Validation and storage of created reports, sending reports | peppol-reporting-support 3.0.0 (`PeppolReportingSupport`, `PeppolReportStorageSQL` or `PeppolReportStorageMongoDB`, read access via `IPeppolReportStorageReader`) |
 | Persistence | Items, sources, runs | PostgreSQL / MySQL: ph-db (`ph-db-jdbc`), Flyway; MongoDB: `mongodb-driver-sync` ([[ADR 0007\|ADR-0007-Database-Access]]) |
 | HTTP client | Sending and status query of the `phoss-ap` profile | ph-httpclient |
 | Redis | Ingest consumer (`BLPOP`), sending profile `redis` (`LPUSH`) | Jedis (`RedisClient`) |
@@ -87,7 +87,7 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | ph-oton-bootstrap5 | 1.0.3 |
 | peppol-commons | 13.4.0 |
 | peppol-reporting | 5.0.1 (in progress; needed for one shared MongoDB client, [[ADR 0007\|ADR-0007-Database-Access]], and the smaller EUSR heap, [[ADR 0008\|ADR-0008-Report-Storage]]) |
-| peppol-ap-support (`peppol-reporting-support`) | 2.6.0 (in progress; needed for the reader interface) |
+| peppol-ap-support (`peppol-reporting-support`) | 3.0.0 (in progress, formerly 2.6.0; needed for the reader interface, the result types and reports up to 100 MB and more) |
 | Flyway | 13.13.0 |
 | MongoDB Java driver (`mongodb-driver-sync`) | 5.15.0 (as `peppol-reporting-backend-mongodb`) |
 | Jedis | 8.1.0 (as `peppol-reporting-backend-redis`) |

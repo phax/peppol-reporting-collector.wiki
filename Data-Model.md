@@ -99,4 +99,4 @@ Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - crea
 ## Reports
 
 The report XML and the sending report are **not** in `rc_run`; they are stored by peppol-reporting-support in the `report` schema.
-A run is linked to its stored report and sending report through `rc_run.report_id` / `sending_report_id` and `IPeppolReportStorageReader` of peppol-reporting-support 2.6.0 ([[ADR 0008|ADR-0008-Report-Storage]]).
+A run is linked to its stored report and sending report through `rc_run.report_id` / `sending_report_id` and `IPeppolReportStorageReader` of peppol-reporting-support 3.0.0 ([[ADR 0008|ADR-0008-Report-Storage]]).
