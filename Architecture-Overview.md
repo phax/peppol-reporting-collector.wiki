@@ -83,12 +83,12 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | Spring Boot | 4.2.0 |
 | ph-commons | 12.9.0 |
 | ph-web (ph-httpclient) | 11.5.2 |
-| ph-db | 8.5.4 |
+| ph-db | 8.5.5-SNAPSHOT (the version peppol-ap-support 3.0.0 is built with) |
 | ph-oton | 10.9.0 |
 | ph-oton-bootstrap5 | 1.0.3 |
 | peppol-commons | 13.4.0 |
-| peppol-reporting | 5.0.1 (in progress; needed for one shared MongoDB client, [[ADR 0007\|ADR-0007-Database-Access]], and the smaller EUSR heap, [[ADR 0008\|ADR-0008-Report-Storage]]) |
-| peppol-ap-support (`peppol-reporting-support`) | 3.0.0 (in progress, formerly 2.6.0; needed for the reader interface, the result types and reports up to 100 MB and more) |
+| peppol-reporting | 5.0.1-SNAPSHOT (in progress; needed for one shared MongoDB client, [[ADR 0007\|ADR-0007-Database-Access]], and the smaller EUSR heap, [[ADR 0008\|ADR-0008-Report-Storage]]) |
+| peppol-ap-support (`peppol-reporting-support`) | 3.0.0-SNAPSHOT (in progress, formerly 2.6.0; needed for the reader interface, the result types and reports up to 100 MB and more) |
 | Flyway | 13.13.0 |
 | MongoDB Java driver (`mongodb-driver-sync`) | 5.15.0 (as `peppol-reporting-backend-mongodb`) |
 | Jedis | 8.1.0 (as `peppol-reporting-backend-redis`) |
@@ -129,7 +129,8 @@ Packages of the webapp module:
 | `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
 | `...sending` | Profile selection by ID, `IPeppolReportSenderCallback` adapter, status query job; `...sending.phossap` with the `phoss-ap` profile |
 | `...redis` | Redis client, ingest consumer, `redis` sending profile |
-| `...db` | Store interfaces (sources, items, runs); `...db.jdbc` with Flyway and the PostgreSQL / MySQL statements, `...db.mongodb` with the collections and indexes |
+| `...domain` | `CollectorSource`, `CollectorItem`, `CollectorRun`, `ERunState` |
+| `...db` | Store interfaces (`ISourceManager`, `IItemManager`, `IRunManager`), `CollectorDBManager` (global access in the running application); `...db.jdbc` with Flyway, the PostgreSQL / MySQL statements and the report storage set-up (`CollectorJdbcDatabase`), `...db.mongodb` with the collections and indexes |
 | `...ui.pub` / `...ui.secure` | Pages and menu |
 | `...servlet` | Web app listener and servlet registration, `/ping` and `/ready` ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 

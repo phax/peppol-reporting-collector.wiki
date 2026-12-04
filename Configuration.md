@@ -65,11 +65,15 @@ Needed when the Redis ingestion or the sending profile `redis` is on. Client: Je
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.database-type` | none, mandatory | `postgresql`, `mysql` or `mongodb` ([[ADR 0007\|ADR-0007-Database-Access]]) |
-| `peppol.collector.jdbc.url` / `.user` / `.password` / `.schema` | none / none / none / `collector` | Connection of the collector tables |
-| `peppol.collector.flyway.enabled` | `true` | Run the migration on start (PostgreSQL / MySQL) |
+| `peppol.collector.database-type` | none, mandatory | `postgresql`, `mysql` or `mongodb` ([[ADR 0007\|ADR-0007-Database-Access]]); implemented so far: `postgresql`, checked at start by the startup check `database-type` |
+| `peppol.collector.jdbc.url` / `.user` / `.password` / `.schema` | none / none / none / `collector` | Connection of the collector tables; the password is a secret |
+| `peppol.collector.jdbc.driver` | the driver of the database type (`org.postgresql.Driver`, `com.mysql.cj.jdbc.Driver`) | |
+| `peppol.collector.jdbc.*` | ph-db defaults | All other keys of ph-db `JdbcConfigurationConfig` with this prefix: `pooling.*`, `debug.*`, `execution-time-warning.*` |
+| `peppol.collector.flyway.enabled` | `true` | Run the migration on start (PostgreSQL / MySQL); scripts in `db/collector-<database type>/` |
+| `peppol.collector.flyway.jdbc.url` / `.user` / `.password` | the `peppol.collector.jdbc.*` values | Own connection for the migration, e.g. a user with DDL rights |
+| `peppol.collector.flyway.jdbc.schema-create` | `true` | Create the schema if it does not exist |
 | `peppol.collector.flyway.history-table` | `flyway_schema_history_collector` | Own history table |
-| `peppol.report.jdbc.*`, `peppol.report.flyway.*` | the `peppol.collector.jdbc.*` connection, schema `report` | Keys of peppol-reporting-support for the SQL report storage ([[ADR 0008\|ADR-0008-Report-Storage]]) |
+| `peppol.report.jdbc.*`, `peppol.report.flyway.*` | the `peppol.collector.jdbc.*` / `peppol.collector.flyway.*` values, schema `report` | Keys of peppol-reporting-support for the SQL report storage ([[ADR 0008\|ADR-0008-Report-Storage]]); a key set explicitly wins over the derived value |
 | `peppol.collector.mongodb.connectionstring` | none, mandatory for `mongodb` | MongoDB connection string; the server must be a replica set |
 | `peppol.collector.mongodb.dbname` | `peppol-reporting-collector` | Database of the collector collections and of the report storage |
 
