@@ -22,7 +22,7 @@ Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]
 
     | Module | Content |
     |--------|---------|
-    | `peppol-reporting-collector-api` | SPI interfaces and their value types; no Spring dependency; the only dependency of an extension |
+    | `peppol-reporting-collector-api` | SPI interfaces and their value types, the build version `CCollectorVersion`; no Spring dependency; the only dependency of an extension |
     | `peppol-reporting-collector-webapp` | The Spring Boot application, ZIP layout; contains the built-in implementations, registered through `META-INF/services` like any extension |
     | `peppol-reporting-collector-extension-demo` | Example extension (a logging sending profile and a startup check), `Dockerfile`, `assemble.sh`; not part of a deployment |
 
