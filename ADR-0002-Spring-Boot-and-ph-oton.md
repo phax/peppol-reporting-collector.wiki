@@ -1,6 +1,6 @@
 # ADR 0002 - Spring Boot with a ph-oton UI on Java 21
 
-Status: Accepted (owner request, 2026-12-02; Spring Boot already agreed in [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19), Q4)
+Status: Accepted (owner request, 2026-12-02; `/ping` and `/ready` as in phorm-uploader, owner 2026-12-04; Spring Boot already agreed in [peppol-reporting#19](https://github.com/phax/peppol-reporting/discussions/19), Q4)
 
 ## Context
 
@@ -17,7 +17,8 @@ Status: Accepted (owner request, 2026-12-02; Spring Boot already agreed in [pepp
   * `PhotonStubServletInitializer.registerServlets` called from a `ServletContextInitializer` (the embedded Tomcat does not run the stub's `ServletContainerInitializer`),
   * ph-oton servlets registered by class, never as Spring beans,
   * the log4j artefacts of `ph-oton-bootstrap5-stub` excluded, Spring Boot's Logback used.
-* The REST endpoints (ingest, `/ping`, `/ready`) are Spring MVC controllers, as in phoss AP; the UI is ph-oton.
+* The REST endpoints (ingest API) are Spring MVC controllers, as in phoss AP; the UI is ph-oton.
+* `/ping` and `/ready` are the ph-oton servlets of phorm-uploader (`PingPongServlet`, `ReadyServlet`), so they behave identically to it: same body, headers, caching and HTTP methods (owner, 2026-12-04: "as long as they behave identical"). A first version as Spring MVC controller differed in `Cache-Control`, charset and the answer to `OPTIONS`.
 * Scheduling uses Spring's scheduler (`@Scheduled` / cron), as phoss AP's `SchedulerConfig`; cluster safety comes from the database, not from the scheduler ([[ADR 0010|ADR-0010-Reporting-Runs-and-HA]]).
 * Because Java 21 is the baseline, dispatches over several types use `switch` with type patterns.
 

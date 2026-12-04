@@ -60,7 +60,8 @@ Details: [[ADR 0017|ADR-0017-Sending-Profiles]], [[ADR 0009|ADR-0009-Sending-Pro
 |-------|----------------|----------|
 | Web / UI | Dashboard, runs, sources, items per period, users | ph-oton, ph-oton-bootstrap5 (`-pages`, `-uictrls`, `-stub`) |
 | Security | UI users, roles, login; API tokens per source | ph-oton-security; own token check ([[ADR 0005\|ADR-0005-Authentication]]) |
-| REST | Ingest API, `/ping`, `/ready` | Spring MVC (`@RestController`, as in phoss AP) |
+| REST | Ingest API | Spring MVC (`@RestController`, as in phoss AP) |
+| Health | `/ping`, `/ready` | ph-oton servlets, identical to phorm-uploader |
 | Service | Item validation and deduplication, run scheduler and worker, sending profiles | own code |
 | Extensions | SPIs for sending profiles, startup checks, notifications and lifecycle events; jars from `LOADER_PATH` (`/ext`) | `java.util.ServiceLoader`, Spring Boot `PropertiesLauncher`, as phoss AP ([[ADR 0016\|ADR-0016-Runtime-Extensions]]) |
 | Reporting | Item model, envelope JSON, TSR / EUSR builders and accumulators, Schematron, marshallers | peppol-reporting 5.0.1 (`peppol-reporting-api`, `peppol-reporting`) |
@@ -121,7 +122,7 @@ Packages of the webapp module:
 | Package | Content |
 |---------|---------|
 | `...config` | `CollectorConfig` (typed access to the ph-config keys) |
-| `...api` | Ingest REST controller, `/ping`, `/ready`, `OpenApiConfig` (springdoc, as phoss AP) |
+| `...api` | Ingest REST controller, `OpenApiConfig` (springdoc, as phoss AP) |
 | `...source` | Source registry, token hashing and check |
 | `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
 | `...run` | Run DB manager, scheduler, worker, state machine |
@@ -130,6 +131,6 @@ Packages of the webapp module:
 | `...redis` | Redis client, ingest consumer, `redis` sending profile |
 | `...db` | Store interfaces (sources, items, runs); `...db.jdbc` with Flyway and the PostgreSQL / MySQL statements, `...db.mongodb` with the collections and indexes |
 | `...ui.pub` / `...ui.secure` | Pages and menu |
-| `...servlet` | Web app listener and servlet registration ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
+| `...servlet` | Web app listener and servlet registration, `/ping` and `/ready` ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 
 Coding conventions of the author apply (Hungarian notation, `m_`/`s_` prefixes, space before parentheses, `final` parameters, JSpecify annotations, Apache 2.0 header, ph-commons collections).
