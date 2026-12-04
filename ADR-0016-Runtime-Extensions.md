@@ -52,4 +52,4 @@ Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]
 
 * The SPI module is a public API: an incompatible change is listed on the wiki page and in "News and noteworthy" of the version, as phoss AP does; there are no default methods that silently hide a new obligation.
 * Extensions must be built against the collector version they run in; the parent POM is usable as BOM for the `provided` versions.
-* Phase 1 creates the three modules; phase 5 brings the sending profile SPI and the extension demo ([[Implementation Plan|Implementation-Plan]]).
+* Phase 1 created the three modules with the startup check SPI, so that the extension demo and the loading from `/ext` could be proven before any business code; phase 5 adds the sending profile SPI and a logging profile to the demo ([[Implementation Plan|Implementation-Plan]]).

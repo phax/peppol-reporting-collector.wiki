@@ -1,6 +1,6 @@
 # Configuration
 
-Status: Proposed ([[ADR 0013|ADR-0013-Configuration]]) - the keys are a design, not yet implemented.
+Status: Proposed ([[ADR 0013|ADR-0013-Configuration]]) - implemented so far: the sections "Framework" and "Administration and security" (phases 0 and 1); the other keys are a design.
 
 All keys are read through ph-config: `application.properties` on the classpath, a system property (`-Dkey=value`) or an environment variable (dots become underscores, upper case, e.g. `PEPPOL_COLLECTOR_SEATID`).
 Secrets are only read from configuration and never shown in the UI or written to the log.
@@ -14,6 +14,18 @@ Secrets are only read from configuration and never shown in the UI or written to
 | `global.datapath` | `generated/` (Docker: `/var/peppol-reporting-collector/data/`) | ph-oton data: UI users, roles, audit |
 | `server.port` | `8080` | HTTP port (Spring Boot) |
 | `springdoc.api-docs.path` | `/openapi/v3/api-docs` | OpenAPI description of the ingest API (also `.yaml`), as phoss AP |
+| `webapp.testversion` | `global.debug` | Shows "[TEST]" in the title |
+
+## Administration and security
+
+As phorm-uploader, with the prefix of the collector.
+
+| Key | Default | Meaning |
+|-----|---------|---------|
+| `peppol.collector.admin.initial-password` | none (ph-oton default password) | Password of the predefined administrator, used only when the user is created; secret |
+| `peppol.collector.admin.refuse-default-password-in-production` | `true` | With `global.production=true` the start fails while the administrator still has the default password |
+| `peppol.collector.security.hsts.enabled` | `false` | Send `Strict-Transport-Security` for HTTPS requests (directly or `X-Forwarded-Proto: https`); only for deployments reachable via HTTPS only |
+| `peppol.collector.security.hsts.max-age-seconds` | `31536000` | `max-age` of the HSTS header |
 
 ## Service provider
 

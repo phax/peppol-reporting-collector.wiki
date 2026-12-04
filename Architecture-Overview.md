@@ -106,9 +106,9 @@ Docker image name: `peppol-reporting-collector` (proposed).
 
 ![High availability](images/ha-topology.png)
 
-## Proposed code layout (not yet created)
+## Code layout
 
-Maven modules as phoss AP ([[ADR 0016|ADR-0016-Runtime-Extensions]]), groupId `com.helger.peppol`, root package `com.helger.peppol.reportingcollector` (in line with `com.helger.peppol.reportingsupport`):
+Maven modules as phoss AP ([[ADR 0016|ADR-0016-Runtime-Extensions]]), created in phase 1; groupId `com.helger.peppol`, parent `peppol-reporting-collector-parent-pom`, root package `com.helger.peppol.reportingcollector` (in line with `com.helger.peppol.reportingsupport`):
 
 | Module | Content |
 |--------|---------|
