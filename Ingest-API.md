@@ -1,6 +1,6 @@
 # Ingest API
 
-Status: Proposed ([[ADR 0004|ADR-0004-Ingest-API]])
+Status: Proposed ([[ADR 0004|ADR-0004-Ingest-API]]); implemented in phase 3
 
 The collector implements the **server side** of the protocol whose client side is `peppol-reporting-backend-httpclient` (peppol-reporting 5.0.0).
 The JSON formats are defined by peppol-reporting (package `com.helger.peppol.reporting.api.envelope`); the collector uses the same classes to read the request and write the response, so both sides cannot drift apart.
@@ -105,10 +105,12 @@ The client already skips them, so this only happens with other clients or after 
 | Missing or unknown token, disabled source | 401 | `{"error":"Invalid or missing API token"}` (same text as phoss AP) | No retry |
 | `sourceid` not the one of the token (check 3) | 403 | `{"error":"..."}` | No retry |
 | Not JSON | 415 | - | No retry |
+| Other method than `POST` | 405 with `Allow: POST` | - | - |
+| HTTP ingest switched off (`peppol.collector.ingest.http.enabled=false`) | 404 | - | No retry |
 | Request larger than the configured limit | 413 | - | No retry |
 | Database not available, instance shutting down | 503 | - | Retry with back-off |
 
-The rejected items carry the reason in English, from the log handler of the item builder where available.
+The rejected items carry the reason in English. For an incomplete item the reason is generic for now ("The reporting item is incomplete or has an invalid field"), because `PeppolReportingJsonHelper.toDomain` only logs the cause ([[Upstream Tasks\|Upstream-Tasks]] U16).
 A rejection is never partial: `accepted` and `duplicates` are `0` whenever `rejected` is not empty (enforced by `PeppolReportingSubmissionResponse`).
 
 ## Redis channel

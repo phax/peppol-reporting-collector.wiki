@@ -31,7 +31,7 @@ As phorm-uploader, with the prefix of the collector.
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.seatid` | none, mandatory | Seat ID of the reporting service provider, e.g. `POP000123` ([[ADR 0003\|ADR-0003-One-Seat-ID-per-Deployment]]) |
+| `peppol.collector.seatid` | none, mandatory | Seat ID of the reporting service provider, e.g. `POP000123` ([[ADR 0003\|ADR-0003-One-Seat-ID-per-Deployment]]); at most 64 characters; checked at start (startup check `seat-id`) |
 | `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports: the country where the reporting service provider is domiciled (SP Operational Guideline 6.3; phoss AP: `peppol.owner.countrycode`) |
 | `peppol.collector.network` | `test` | `production` or `test`; selects the default receiver |
 | `peppol.collector.receiver` | `9925:be0848934496` on production, `9915:helger` on test | Receiver participant of the reports (phoss AP uses the same defaults); the test default is the owner decision of Q5 |
@@ -43,8 +43,8 @@ The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.ingest.http.enabled` | `true` | HTTP ingest API ([[ADR 0004\|ADR-0004-Ingest-API]]) |
-| `peppol.collector.api.max-request-size` | `1 MB` | Larger requests are refused with 413 |
+| `peppol.collector.ingest.http.enabled` | `true` | HTTP ingest API ([[ADR 0004\|ADR-0004-Ingest-API]]); when `false`, `POST /api/reporting/items` answers 404 |
+| `peppol.collector.api.max-request-size` | `1MB` | Larger requests are refused with 413; syntax of Spring Boot sizes (`DataSize`), e.g. `512KB`, `2MB` |
 | `peppol.collector.ingest.redis.enabled` | `false` | Redis consumer with `BLPOP` ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) |
 | `peppol.collector.ingest.redis.timeout` | `5s` | `BLPOP` timeout; also how fast a new source or a shutdown is noticed |
 | `peppol.collector.ingest.redis.keys-refresh` | `1m` | How often the key list is re-read from the enabled sources |

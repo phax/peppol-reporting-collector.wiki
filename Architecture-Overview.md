@@ -85,10 +85,11 @@ The versions are aligned with phoss AP 0.15.0-SNAPSHOT and phorm-uploader:
 | ph-web (ph-httpclient) | 11.5.2 |
 | ph-db | 8.5.5-SNAPSHOT (the version peppol-ap-support 3.0.0 is built with) |
 | ph-oton | 10.9.0 |
-| ph-oton-bootstrap5 | 1.0.3 |
+| ph-oton-bootstrap5 | 1.0.4 (switch for single stub servlets, `ph-oton.stub.disabled-servlets`) |
 | peppol-commons | 13.4.0 |
 | peppol-reporting | 5.0.1-SNAPSHOT (in progress; needed for one shared MongoDB client, [[ADR 0007\|ADR-0007-Database-Access]], and the smaller EUSR heap, [[ADR 0008\|ADR-0008-Report-Storage]]) |
 | peppol-ap-support (`peppol-reporting-support`) | 3.0.0-SNAPSHOT (in progress, formerly 2.6.0; needed for the reader interface, the result types and reports up to 100 MB and more) |
+| springdoc-openapi (`springdoc-openapi-starter-webmvc-api`) | 3.2.1 (as phoss AP) |
 | Flyway | 13.13.0 |
 | MongoDB Java driver (`mongodb-driver-sync`) | 5.15.0 (as `peppol-reporting-backend-mongodb`) |
 | Jedis | 8.1.0 (as `peppol-reporting-backend-redis`) |
@@ -121,17 +122,16 @@ Packages of the webapp module:
 
 | Package | Content |
 |---------|---------|
-| `...config` | `CollectorConfig` (typed access to the ph-config keys) |
-| `...api` | Ingest REST controller, `OpenApiConfig` (springdoc, as phoss AP) |
-| `...source` | Source registry, token hashing and check |
+| `...config` | `CollectorConfig` (typed access to the ph-config keys), `CApp`, `OpenApiConfig` (springdoc, as phoss AP) |
+| `...ingest` | `IngestController` (`POST /api/reporting/items`, Spring MVC), `IngestService` (the checks and the storage, shared with the Redis channel later), `ApiExceptionHandler` (plain 405 / 415 instead of the error page of the UI); not `...api`, which is the package of the API module |
 | `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
 | `...run` | Run DB manager, scheduler, worker, state machine |
 | `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
 | `...sending` | Profile selection by ID, `IPeppolReportSenderCallback` adapter, status query job; `...sending.phossap` with the `phoss-ap` profile |
 | `...redis` | Redis client, ingest consumer, `redis` sending profile |
-| `...domain` | `CollectorSource`, `CollectorItem`, `CollectorRun`, `ERunState` |
+| `...domain` | `CollectorSource`, `CollectorItem`, `CollectorRun`, `ERunState`, `SourceTokenHelper` (token creation and SHA-256 hash) |
 | `...db` | Store interfaces (`ISourceManager`, `IItemManager`, `IRunManager`), `CollectorDBManager` (global access in the running application); `...db.jdbc` with Flyway, the PostgreSQL / MySQL statements and the report storage set-up (`CollectorJdbcDatabase`), `...db.mongodb` with the collections and indexes |
-| `...ui.pub` / `...ui.secure` | Pages and menu |
+| `...ui.pub` / `...ui.secure` | Pages and menu; `PageSecureSources` (sources, tokens, checklist) |
 | `...servlet` | Web app listener and servlet registration, `/ping` and `/ready` ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 
 Coding conventions of the author apply (Hungarian notation, `m_`/`s_` prefixes, space before parentheses, `final` parameters, JSpecify annotations, Apache 2.0 header, ph-commons collections).
