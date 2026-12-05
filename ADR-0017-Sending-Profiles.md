@@ -1,6 +1,6 @@
 # ADR 0017 - Sending profiles
 
-Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]: sending profiles behind one interface with "the sending feature and the async 'query status'"; Q28: the generic configurable HTTP sending is dropped; Q29: the status query gates replacements and is shown on the dashboard; Q30: exactly one profile per deployment; Q26: implementations via SPI; Q31: replacements with a profile without status query need the operator's confirmation; Q34: status query every 15 minutes, at most 30 days; Q35: other APs need an extension or the Redis hand-off); the exact method signatures below are proposed
+Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]: sending profiles behind one interface with "the sending feature and the async 'query status'"; Q28: the generic configurable HTTP sending is dropped; Q29: the status query gates replacements and is shown on the dashboard; Q30: exactly one profile per deployment; Q26: implementations via SPI; Q31: replacements with a profile without status query need the operator's confirmation; Q34: status query every 15 minutes, at most 30 days; Q35: other APs need an extension or the Redis hand-off); the interfaces below are implemented since phase 5 (2026-12-06)
 
 ## Context
 
@@ -32,15 +32,15 @@ public interface IReportSendingProfile
 
   boolean isStatusQuerySupported ();
 
-  // only called when isStatusQuerySupported () is true
-  @NonNull ReportDeliveryStatus queryDeliveryStatus (@NonNull ReportToSend aReport);
+  // only called when isStatusQuerySupported () is true; null = the query failed
+  @Nullable ReportDeliveryStatus queryDeliveryStatus (@NonNull @Nonempty String sMessageID);
 }
 ```
 
 | Type | Content |
 |------|---------|
-| `ReportToSend` | Message ID (UUID, created by the collector), report type, period, generation, sender, receiver, document type and process ID, C1 country code, report XML |
-| `ReportSendingResult` | Handed over yes / no; for "no": error text for `last_error` and whether a retry makes sense; a text for the stored sending report |
+| `ReportToSend` | Message ID (UUID, created by the collector), report type ID (`tsr10` or `eusr11`, the IDs of `EPeppolReportType`), period, generation, sender, receiver (`IParticipantIdentifier`), document type and process ID (from `PeppolReportingSupport`), C1 country code, report XML |
+| `ReportSendingResult` | `handedOver (sending report)` or `notHandedOver (error text)`; the sending report is stored by peppol-reporting-support, the error text goes to `last_error` and must not contain secrets. A "no" is always repeated with back-off: a "no retry" flag was dropped, because the run has no state for it and the operator decides via a new generation |
 | `ReportDeliveryStatus` | `EReportDeliveryStatus` (`IN_PROGRESS`, `SENT`, `FAILED`, `UNKNOWN`) plus the raw value of the AP for display (e.g. `permanently_failed`) |
 
 * `SENT` and `FAILED` are final. `UNKNOWN` (e.g. the AP does not know the message ID) is not final.
@@ -53,11 +53,14 @@ public interface IReportSendingProfile
   | `redis` | `LPUSH` into the out list | No - the consumer is trusted | [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]] |
 
   Any other AP product gets its own profile as an extension; there is no generic, configurable HTTP profile (Q28).
-* **Process**: the worker sets `SUBMITTING` with the message ID, then calls `sendPeppolReport` with a callback adapter that builds the `ReportToSend`, calls `sendReport` and keeps its result. Not handed over → the adapter throws, the run stays `SUBMITTING` with `last_error`, retry after back-off; the dashboard shows an error after `peppol.collector.sending.alert-after` attempts. Handed over → `HANDED_OVER`; the sending report stored by peppol-reporting-support is the profile's text.
+* **Process**: the worker sets `SUBMITTING` with the message ID, then calls `sendPeppolReport` with a callback adapter that builds the `ReportToSend`, calls `sendReport` and keeps its result. Not handed over (or an exception of the profile) → the adapter throws, the run stays `SUBMITTING` with `last_error`, retry after back-off; the dashboard shows an error after `peppol.collector.sending.alert-after` attempts (phase 7). Handed over → `HANDED_OVER` with `submitted_dt`; the sending report stored by peppol-reporting-support is the profile's text (`SENT_STORAGE_FAILED`: still `HANDED_OVER`, without `sending_report_id`, error logged).
+  * A run claimed in `SUBMITTING` keeps its message ID. If the configured profile is not the one stored in the run (the configuration was changed meanwhile), the hand-over continues with the configured profile and the same message ID, and a warning is logged.
+  * The selected profile is created and initialised once at start (`CollectorSendingManager`); the startup check `sending` checks the profile ID and the parties first.
 * **Status query** (Q29), only for profiles that support it:
-  * The worker queries the latest handed-over generation of each report type of a period every `peppol.collector.sending.status-interval` (default `15m`) until the status is final, but not longer than `peppol.collector.sending.status-max-age` (default `30d`) after the hand-over. The result goes to `rc_run.delivery_status`, `delivery_status_raw` and `delivery_status_dt`.
+  * The worker queries the latest handed-over generation of each report type of a period every `peppol.collector.sending.status-interval` (default `15m`, the first query one interval after the hand-over) until the status is final, but not longer than `peppol.collector.sending.status-max-age` (default `30d`) after the hand-over. The result goes to `rc_run.delivery_status`, `delivery_status_raw` and `delivery_status_dt`.
+  * Implementation: `rc_run.next_attempt_dt` of a `HANDED_OVER` run is the time of the next query (`NULL` = no further query); a query is claimed with a lease like a step. A failed query keeps the previous status and tries again after one interval, without counting an attempt. An older generation stops its queries as soon as a newer one is handed over; a run handed over with another profile than the configured one is not queried any more.
   * **Display**: the dashboard and the run page show the delivery status; `FAILED` is shown as an error (and goes to the notification SPI, [[ADR 0016|ADR-0016-Runtime-Extensions]]). The run state does **not** change: the run stays `HANDED_OVER`, and the collector never resends on its own - the operator decides, e.g. with a new generation until the deadline.
-  * **Gate for replacements** ([[ADR 0011|ADR-0011-Schedule-and-Late-Items]], Q22): a new generation in `CREATED` is handed over only when the previous generation's delivery status is final. `UNKNOWN` or a failed query keeps it waiting; the operator can release it ("hand over anyway", `rc_run.release_confirmed_by`).
+  * **Gate for replacements** ([[ADR 0011|ADR-0011-Schedule-and-Late-Items]], Q22): a new generation in `CREATED` is handed over only when every older generation of the same report type is final and the delivery status of the latest older generation handed over is final. `UNKNOWN` or a failed query keeps it waiting (checked again every minute, without counting an attempt); the operator can release it ("hand over anyway" on the run page, `rc_run.release_confirmed_by`). An older generation that is `INVALID` or `FAILED` does not block.
   * A profile without status query (Redis): no delivery status is shown ("handed over, delivery not tracked"), and every replacement needs the operator's confirmation.
 
 ## Alternatives considered

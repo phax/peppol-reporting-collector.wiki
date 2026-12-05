@@ -32,12 +32,12 @@ As phorm-uploader, with the prefix of the collector.
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `peppol.collector.seatid` | none, mandatory | Seat ID of the reporting service provider, e.g. `POP000123` ([[ADR 0003\|ADR-0003-One-Seat-ID-per-Deployment]]); at most 64 characters; checked at start (startup check `seat-id`) |
-| `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports: the country where the reporting service provider is domiciled (SP Operational Guideline 6.3; phoss AP: `peppol.owner.countrycode`) |
-| `peppol.collector.network` | `test` | `production` or `test`; selects the default receiver |
-| `peppol.collector.receiver` | `9925:be0848934496` on production, `9915:helger` on test | Receiver participant of the reports (phoss AP uses the same defaults); the test default is the owner decision of Q5 |
+| `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports: the country where the reporting service provider is domiciled (SP Operational Guideline 6.3; phoss AP: `peppol.owner.countrycode`); two upper case letters or digits, checked at start (startup check `sending`) |
+| `peppol.collector.network` | `test` | `production` or `test`; selects the default receiver; any other value stops the start |
+| `peppol.collector.receiver` | `9925:be0848934496` on production, `9915:helger` on test | Receiver participant of the reports, without scheme (phoss AP uses the same defaults); the test default is the owner decision of Q5 |
 | `peppol.collector.instance-id` | host name + random suffix | Lease owner name ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]); at most 64 characters; the default (host name, `-`, 8 random hex digits) is created once per start |
 
-The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat ID without its 3-letter prefix>` (`SPIDHelper.SPIS_PARTICIPANT_ID_SCHEME` + `APCoreConfig.getPeppolOwnerSPID ()`).
+The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat ID without its 3-letter prefix>` (`SPIDHelper.SPIS_PARTICIPANT_ID_SCHEME` + `APCoreConfig.getPeppolOwnerSPID ()`). The startup check `sending` stops the start if the Seat ID is not a valid Peppol Seat ID (`SPIDHelper.isValidSeatID`), if the receiver is no valid participant ID, or if the country code or the network is invalid.
 
 ## Ingestion
 
@@ -99,9 +99,9 @@ The report is handed over by exactly one sending profile ([[ADR 0017\|ADR-0017-S
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.sending.profile` | `phoss-ap` | ID of the sending profile: `phoss-ap` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]), `redis` ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`) or the ID of an extension ([[ADR 0016\|ADR-0016-Runtime-Extensions]]); the start fails if no profile with this ID is on the classpath |
-| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error |
-| `peppol.collector.sending.status-interval` | `15m` | How often the delivery status of a handed-over run is queried, for profiles with a status query |
+| `peppol.collector.sending.profile` | `phoss-ap` | ID of the sending profile: `phoss-ap` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]), `redis` (from phase 12, [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`) or the ID of an extension ([[ADR 0016\|ADR-0016-Runtime-Extensions]]), e.g. `demo-logging` of the extension demo (only logs, never sends); the start fails if no profile or more than one profile with this ID is on the classpath, or if the profile cannot read its keys |
+| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error; read from phase 7 (dashboard) |
+| `peppol.collector.sending.status-interval` | `15m` | How often the delivery status of a handed-over run is queried, for profiles with a status query; the first query is one interval after the hand-over; Spring Boot syntax |
 | `peppol.collector.sending.status-max-age` | `30d` | No further status query this long after the hand-over |
 | `peppol.collector.sending.<profile ID>.*` | | Keys of the profile, passed as key prefix to `initFromConfiguration` |
 
@@ -111,7 +111,7 @@ The report is handed over by exactly one sending profile ([[ADR 0017\|ADR-0017-S
 |-----|---------|---------|
 | `peppol.collector.sending.phoss-ap.url` | none, mandatory | Base URL of the phoss AP, e.g. `https://ap.example.org`; `/api/outbound/...` is appended |
 | `peppol.collector.sending.phoss-ap.token` | none, mandatory | Value of the `X-Token` header (`phase4.api.requiredtoken` of the AP); secret |
-| `peppol.collector.sending.phoss-ap.http.*` | ph-httpclient defaults | Timeouts, proxy (`HttpClientSettingsConfig` with this prefix); the read timeout must cover a synchronous AS4 send |
+| `peppol.collector.sending.phoss-ap.http.*` | ph-httpclient defaults, but `http.timeout.response` = `2m` | Timeouts, proxy, retries (`HttpClientSettingsConfig.assignConfigValues` with the prefix `peppol.collector.sending.phoss-ap.`, e.g. `peppol.collector.sending.phoss-ap.http.timeout.response=3m`); the response timeout must cover a synchronous AS4 send and stay below the lease; keep the retries of ph-httpclient at 0 (default), the worker repeats a failed hand-over itself |
 
 ### Profile `redis`
 

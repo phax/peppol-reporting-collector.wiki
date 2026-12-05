@@ -122,16 +122,14 @@ Packages of the webapp module:
 
 | Package | Content |
 |---------|---------|
-| `...config` | `CollectorConfig` (typed access to the ph-config keys), `CApp`, `OpenApiConfig` (springdoc, as phoss AP) |
+| `...config` | `CollectorConfig` (typed access to the ph-config keys), `CApp`, `OpenApiConfig` (springdoc, as phoss AP), `SchedulerConfig` (the worker loop) |
 | `...ingest` | `IngestController` (`POST /api/reporting/items`, Spring MVC), `IngestService` (the checks and the storage, shared with the Redis channel later), `ApiExceptionHandler` (plain 405 / 415 instead of the error page of the UI); not `...api`, which is the package of the API module |
-| `...item` | Item validation, item DB manager, `IPeppolReportingItemReader` implementation |
-| `...run` | `RunWorker` (one pass of the worker loop: claim, step, back-off), `ReportCreator` (TSR / EUSR from the items with the accumulators, validated and stored by `PeppolReportingSupport`), `CollectorItemReader` (`IPeppolReportingItemReader` on `rc_item` with the cut-off), `RunPlanningHelper` (rules for runs created by an operator); the loop is scheduled by `SchedulerConfig` in `...config` |
-| `...report` | TSR / EUSR creation, `PeppolReportingSupport` wiring |
-| `...sending` | Profile selection by ID, `IPeppolReportSenderCallback` adapter, status query job; `...sending.phossap` with the `phoss-ap` profile |
+| `...run` | `RunWorker` (one pass of the worker loop: claim, step, back-off, then the delivery status queries), `ReportCreator` (TSR / EUSR from the items with the accumulators, validated and stored by `PeppolReportingSupport`), `CollectorItemReader` (`IPeppolReportingItemReader` on `rc_item` with the cut-off), `ReportHandOver` (the `IPeppolReportSenderCallback` adapter between `PeppolReportingSupport.sendPeppolReport` and the sending profile), `RunPlanningHelper` (rules for runs created by an operator, the replacement gate); the loop is scheduled by `SchedulerConfig` in `...config` |
+| `...sending` | `CollectorSendingManager` (the selected and initialised profile), `SendingProfileProviders` (lookup by ID via `ServiceLoader`), `ReportSendingParties` (sender, receiver, C1 country code); `...sending.phossap` with the `phoss-ap` profile |
 | `...redis` | Redis client, ingest consumer, `redis` sending profile |
 | `...domain` | `CollectorSource`, `CollectorItem`, `CollectorRun`, `ERunState`, `SourceTokenHelper` (token creation and SHA-256 hash) |
 | `...db` | Store interfaces (`ISourceManager`, `IItemManager`, `IRunManager`), `CollectorDBManager` (global access in the running application); `...db.jdbc` with Flyway, the PostgreSQL / MySQL statements and the report storage set-up (`CollectorJdbcDatabase`), `...db.mongodb` with the collections and indexes |
-| `...ui.pub` / `...ui.secure` | Pages and menu; `PageSecureSources` (sources, tokens, checklist), `PageSecureRuns` (runs, "create report") |
+| `...ui.pub` / `...ui.secure` | Pages and menu; `PageSecureSources` (sources, tokens, checklist), `PageSecureRuns` (runs with the delivery status, "create report", "hand over anyway") |
 | `...servlet` | Web app listener and servlet registration, `/ping` and `/ready` ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 
 Coding conventions of the author apply (Hungarian notation, `m_`/`s_` prefixes, space before parentheses, `final` parameters, JSpecify annotations, Apache 2.0 header, ph-commons collections).

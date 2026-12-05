@@ -77,9 +77,9 @@ Constraints and indexes:
 | `lease_owner` | `varchar(64)` NULL | Instance ID holding the run |
 | `lease_until` | `timestamp(3)` NULL | |
 | `attempt_count` | `int` | |
-| `next_attempt_dt` | `timestamp(3)` NULL | Back-off for the next try |
+| `next_attempt_dt` | `timestamp(3)` NULL | Time of the next step: back-off after a failed attempt, the next check of a waiting replacement (`CREATED`), or for `HANDED_OVER` the next delivery status query (`NULL` = no further query) |
 | `last_error` | `text` NULL | |
-| `created_dt`, `submitted_dt`, `completed_dt` | `timestamp(3)` | |
+| `created_dt`, `submitted_dt`, `completed_dt` | `timestamp(3)` | `submitted_dt` is the time of the hand-over |
 | `created_by` | `varchar(64)` | `scheduler` or the UI user ID |
 
 Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - creating the runs of a month is idempotent, no matter how many instances try.
