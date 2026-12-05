@@ -35,7 +35,7 @@ As phorm-uploader, with the prefix of the collector.
 | `peppol.collector.countrycode` | none, mandatory | C1 country code used when sending the reports: the country where the reporting service provider is domiciled (SP Operational Guideline 6.3; phoss AP: `peppol.owner.countrycode`) |
 | `peppol.collector.network` | `test` | `production` or `test`; selects the default receiver |
 | `peppol.collector.receiver` | `9925:be0848934496` on production, `9915:helger` on test | Receiver participant of the reports (phoss AP uses the same defaults); the test default is the owner decision of Q5 |
-| `peppol.collector.instance-id` | host name + random suffix | Lease owner name ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
+| `peppol.collector.instance-id` | host name + random suffix | Lease owner name ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]); at most 64 characters; the default (host name, `-`, 8 random hex digits) is created once per start |
 
 The sender participant is derived from the Seat ID as phoss AP does: `0242:<Seat ID without its 3-letter prefix>` (`SPIDHelper.SPIS_PARTICIPANT_ID_SCHEME` + `APCoreConfig.getPeppolOwnerSPID ()`).
 
@@ -88,8 +88,9 @@ Needed when the Redis ingestion or the sending profile `redis` is on. Client: Je
 | `peppol.collector.schedule.hold` | `false` | Stop at `CREATED` until an operator releases the run |
 | `peppol.collector.completeness.max-silence` | `7d` | Warn if an enabled source has not submitted for this long |
 | `peppol.collector.completeness.block` | `false` | Keep runs in `PLANNED` while a source is silent |
-| `peppol.collector.worker.interval` | `1m` | Worker loop |
-| `peppol.collector.worker.lease` | `10m` | Lease length |
+| `peppol.collector.worker.enabled` | `true` | Run the worker loop on this instance; `false` leaves the runs to the other instances |
+| `peppol.collector.worker.interval` | `1m` | Pause between two passes of the worker loop; Spring Boot syntax (`30s`, `1m`); the first pass starts one interval after the start |
+| `peppol.collector.worker.lease` | `10m` | Lease length, same syntax |
 | `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
 
 ## Sending

@@ -29,7 +29,8 @@ Status: Proposed
   1. Claim one due run: `UPDATE rc_run SET lease_owner = ?, lease_until = now + lease WHERE id = ? AND state IN (...) AND (lease_until IS NULL OR lease_until < now) AND (next_attempt_dt IS NULL OR next_attempt_dt <= now)`; exactly one instance gets 1 affected row.
      With MongoDB the same filter and update go into one `findOneAndUpdate` on `rc_run`, which is atomic per document; exactly one instance gets the document back.
   2. Do one step, write the new state with `... WHERE id = ? AND lease_owner = ?`, release or extend the lease.
-  3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off) and releases the lease.
+  3. A step that fails sets `last_error`, `attempt_count`, `next_attempt_dt` (exponential back-off: 1 minute, doubled with every failed attempt, at most 1 hour; no limit on the attempts, the run stays visible with its error) and releases the lease. A successful step clears `last_error` and `next_attempt_dt` and keeps `attempt_count`; for `INVALID`, `last_error` holds the first 20 validation errors.
+  4. A pass processes due runs until none is due, at most 100. Every write of a step has `lease_owner = ?` as condition; if it changes no row, the lease was lost, the result is dropped and logged (a stored report stays unlinked, which the insert-only storage allows).
 * An instance that dies leaves an expired lease; another instance continues from the stored state. Each step is safe to repeat:
   * `PLANNED` → building again only creates another stored report (insert-only storage) - acceptable, the UI shows the latest.
   * `SUBMITTING` → `sendReport` of the profile again with the same message ID; a second transmission of the identical report is accepted ([[ADR 0009|ADR-0009-Sending-Profile-phoss-AP]], [[ADR 0015|ADR-0015-Redis-Report-Hand-off]]).
