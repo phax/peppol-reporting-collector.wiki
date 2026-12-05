@@ -45,7 +45,7 @@ Status: Accepted (owner request, 2026-12-02: "use peppol-ap-support for the stor
     * `V3` also changes the payload columns to `LONGTEXT` on MySQL and `clob(1G)` on DB2.
     * Measured on the load-test TSRs: 26.5 MB → 0.41 MB (1M items) and 38.7 MB → 0.64 MB (10M items), a ratio of about 60; a 100 MB TSR ends up at about 2 MB.
     * A payload still too large after compression fails with `STORAGE_FAILED` (the run stays `PLANNED`, visible on the dashboard). MySQL: `max_allowed_packet` (64 MB by default in MySQL 8) limits the stored, compressed and Base64 encoded payload - no issue at these sizes.
-    * The collector keeps the default threshold of 1 MiB.
+    * The collector keeps the default threshold of 1 MiB (owner decision, 2026-12-05, [[Open Questions|Open-Questions]] Q38: "threshold of 1MB").
 
 ## Consequences
 
