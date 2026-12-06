@@ -100,7 +100,7 @@ The report is handed over by exactly one sending profile ([[ADR 0017\|ADR-0017-S
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `peppol.collector.sending.profile` | `phoss-ap` | ID of the sending profile: `phoss-ap` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]), `redis` (from phase 12, [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`) or the ID of an extension ([[ADR 0016\|ADR-0016-Runtime-Extensions]]), e.g. `demo-logging` of the extension demo (only logs, never sends); the start fails if no profile or more than one profile with this ID is on the classpath, or if the profile cannot read its keys |
-| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error; read from phase 7 (dashboard) |
+| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error on the dashboard and the run page; at least 1, an invalid value is logged and the default is used |
 | `peppol.collector.sending.status-interval` | `15m` | How often the delivery status of a handed-over run is queried, for profiles with a status query; the first query is one interval after the hand-over; Spring Boot syntax |
 | `peppol.collector.sending.status-max-age` | `30d` | No further status query this long after the hand-over |
 | `peppol.collector.sending.<profile ID>.*` | | Keys of the profile, passed as key prefix to `initFromConfiguration` |

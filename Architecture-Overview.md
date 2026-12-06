@@ -129,7 +129,7 @@ Packages of the webapp module:
 | `...redis` | Redis client, ingest consumer, `redis` sending profile |
 | `...domain` | `CollectorSource`, `CollectorItem`, `CollectorRun`, `ERunState`, `SourceTokenHelper` (token creation and SHA-256 hash) |
 | `...db` | Store interfaces (`ISourceManager`, `IItemManager`, `IRunManager`), `CollectorDBManager` (global access in the running application); `...db.jdbc` with Flyway, the PostgreSQL / MySQL statements and the report storage set-up (`CollectorJdbcDatabase`), `...db.mongodb` with the collections and indexes |
-| `...ui.pub` / `...ui.secure` | Pages and menu; `PageSecureSources` (sources, tokens, checklist), `PageSecureRuns` (runs with the delivery status, "create report", "hand over anyway") |
+| `...ui.pub` / `...ui.secure` | Pages and menu; `PageSecureStart` (dashboard: what needs attention, current and last periods with deadline, delivery status and late items, sources), `PageSecureSources` (sources, tokens, checklist), `PageSecureRuns` (runs with report XML, sending report and delivery status; "create report" including replacements until the deadline, hold / release, "hand over anyway", "build anyway"), `RunUIHelper` (texts and links of runs shared by both pages) |
 | `...servlet` | Web app listener and servlet registration, `/ping` and `/ready` ([[ADR 0002\|ADR-0002-Spring-Boot-and-ph-oton]]) |
 
 Coding conventions of the author apply (Hungarian notation, `m_`/`s_` prefixes, space before parentheses, `final` parameters, JSpecify annotations, Apache 2.0 header, ph-commons collections).
