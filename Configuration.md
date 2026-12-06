@@ -81,16 +81,16 @@ Needed when the Redis ingestion or the sending profile `redis` is on. Client: Je
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `peppol.collector.schedule.enabled` | `true` | Create the runs of the previous month automatically |
-| `peppol.collector.schedule.day-of-month` | `3` | 1 to 15 (same range as phoss AP, which defaults to 2); the deadline is the end of day 15 UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
-| `peppol.collector.schedule.hour` / `.minute` | `6` / `7` | |
-| `peppol.collector.schedule.time-zone` | `UTC` | |
-| `peppol.collector.schedule.hold` | `false` | Stop at `CREATED` until an operator releases the run |
-| `peppol.collector.completeness.max-silence` | `7d` | Warn if an enabled source has not submitted for this long |
-| `peppol.collector.completeness.block` | `false` | Keep runs in `PLANNED` while a source is silent |
+| `peppol.collector.schedule.enabled` | `true` | Create the runs (TSR, EUSR, generation 1) of the previous month automatically. Checked by every instance at the worker interval, independent of `worker.enabled`; from the configured day and time on, missing runs are created until the end of the month, so a time missed while all instances were down is caught up |
+| `peppol.collector.schedule.day-of-month` | `3` | 1 to 15 (same range as phoss AP, which defaults to 2); the deadline is the end of day 15 UTC ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]). Like `.hour` and `.minute`, an invalid value is logged as a warning and the default is used |
+| `peppol.collector.schedule.hour` / `.minute` | `6` / `7` | 0 to 23 / 0 to 59 |
+| `peppol.collector.schedule.time-zone` | `UTC` | Time zone of day and time, e.g. `Europe/Vienna`; an invalid ID is logged and UTC is used |
+| `peppol.collector.schedule.hold` | `false` | The runs created by the schedule stop at `CREATED` until an operator releases them |
+| `peppol.collector.completeness.max-silence` | `7d` | Before a report is built, warn about every enabled source that has not submitted for this long (or never); the warning is stored on the run and logged |
+| `peppol.collector.completeness.block` | `false` | Keep a run in `PLANNED` (checked again every minute, no failed attempt) until every enabled source submitted after the end of the period, or an operator chooses "build anyway" on the run page; from day 11 the wait is logged and shown as an error |
 | `peppol.collector.worker.enabled` | `true` | Run the worker loop on this instance; `false` leaves the runs to the other instances |
 | `peppol.collector.worker.interval` | `1m` | Pause between two passes of the worker loop; Spring Boot syntax (`30s`, `1m`); the first pass starts one interval after the start |
-| `peppol.collector.worker.lease` | `10m` | Lease length, same syntax |
+| `peppol.collector.worker.lease` | `10m` | Lease length, same syntax; while a step runs, the lease is extended every third of it ([[ADR 0010\|ADR-0010-Reporting-Runs-and-HA]]) |
 | `peppol.collector.retention.item-months` | `13` | Items of a period are deleted this many months after both reports of the period reached `HANDED_OVER`; `0` disables the deletion ([[ADR 0006\|ADR-0006-Item-Storage]]) |
 
 ## Sending

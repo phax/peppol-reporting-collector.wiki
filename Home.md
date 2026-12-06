@@ -7,7 +7,7 @@ It is a Spring Boot application (Java 21) with a [ph-oton](https://github.com/ph
 
 The idea and the scope come from the discussion [peppol-reporting#19 "Pluggable Reporting Data Collection Model"](https://github.com/phax/peppol-reporting/discussions/19).
 
-Status: **implementation**, slice 1 - phases 0 (Spring Boot + ph-oton wiring), 1 (skeleton with runtime extensions), 2 (PostgreSQL store), 3 (sources and ingest API) and 4 (report creation) are done; phase 5 (sending profiles) is implemented and waits for its acceptance test against a phoss AP in the test network ([[Implementation Plan|Implementation-Plan]]). The decisions marked "Proposed" wait for confirmation by the owner.
+Status: **implementation**, slice 1 - phases 0 (Spring Boot + ph-oton wiring), 1 (skeleton with runtime extensions), 2 (PostgreSQL store), 3 (sources and ingest API) and 4 (report creation) and 6 (scheduler and HA) are done; phase 5 (sending profiles) is implemented and waits for its acceptance test against a phoss AP in the test network ([[Implementation Plan|Implementation-Plan]]). The decisions marked "Proposed" wait for confirmation by the owner.
 
 ![System context](images/system-context.png)
 

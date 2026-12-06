@@ -81,6 +81,8 @@ Constraints and indexes:
 | `last_error` | `text` NULL | |
 | `created_dt`, `submitted_dt`, `completed_dt` | `timestamp(3)` | `submitted_dt` is the time of the hand-over |
 | `created_by` | `varchar(64)` | `scheduler` or the UI user ID |
+| `completeness_warning` | `text` NULL | Finding of the completeness check before the build: the silent sources, or why the build waits ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
+| `completeness_override_by` | `varchar(64)` NULL | Operator who let a waiting run be built anyway |
 
 Constraint: `UNIQUE (period_year, period_month, report_type, generation)` - creating the runs of a month is idempotent, no matter how many instances try.
 
