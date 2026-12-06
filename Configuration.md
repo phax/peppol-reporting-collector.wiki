@@ -1,6 +1,6 @@
 # Configuration
 
-Status: Proposed ([[ADR 0013|ADR-0013-Configuration]]) - implemented so far: the sections "Framework" and "Administration and security" (phases 0 and 1); the other keys are a design.
+Status: Proposed ([[ADR 0013|ADR-0013-Configuration]]) - slice 1 reads every key on this page except the sections "Redis" and the MySQL / MongoDB values of "Database", which follow with slice 2 ([[Implementation Plan|Implementation-Plan]]).
 
 All keys are read through ph-config: `application.properties` on the classpath, a system property (`-Dkey=value`) or an environment variable (dots become underscores, upper case, e.g. `PEPPOL_COLLECTOR_SEATID`).
 Secrets are only read from configuration and never shown in the UI or written to the log.
@@ -26,6 +26,7 @@ As phorm-uploader, with the prefix of the collector.
 | `peppol.collector.admin.refuse-default-password-in-production` | `true` | With `global.production=true` the start fails while the administrator still has the default password |
 | `peppol.collector.security.hsts.enabled` | `false` | Send `Strict-Transport-Security` for HTTPS requests (directly or `X-Forwarded-Proto: https`); only for deployments reachable via HTTPS only |
 | `peppol.collector.security.hsts.max-age-seconds` | `31536000` | `max-age` of the HSTS header |
+| `peppol.collector.ready.timeout` | `2s` | Time limit of the readiness check `/ready`; a check that takes longer answers "not ready" ([[Operations]]) |
 
 ## Service provider
 

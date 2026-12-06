@@ -26,6 +26,7 @@ Status: Accepted for the token model (owner decision, 2026-12-02, [[Open Questio
 
 * ph-oton-security with the user management pages of ph-oton-bootstrap5-pages; no Spring Security.
 * Every page except the login is behind login. Optional TOTP second factor per user, as in phorm-uploader.
+  Implemented in slice 1: every UI page and the Ajax functions of ph-oton need a login; open without login are the login page (`/public`), `/ping`, `/ready`, the ingest API (token of the source) and its OpenAPI description. The TOTP second factor is not implemented yet ([[Implementation Plan|Implementation-Plan]] backlog). Report XML and sending report are shown to `operator` only; failed logins are delayed ([[Security Review|Security-Review]]).
 * Roles:
 
 | Role | May |

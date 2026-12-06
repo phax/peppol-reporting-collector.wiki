@@ -7,9 +7,16 @@ It is a Spring Boot application (Java 21) with a [ph-oton](https://github.com/ph
 
 The idea and the scope come from the discussion [peppol-reporting#19 "Pluggable Reporting Data Collection Model"](https://github.com/phax/peppol-reporting/discussions/19).
 
-Status: **implementation**, slice 1 - phases 0 (Spring Boot + ph-oton wiring), 1 (skeleton with runtime extensions), 2 (PostgreSQL store), 3 (sources and ingest API), 4 (report creation), 6 (scheduler and HA) and 7 (UI with dashboard) are done; phase 5 (sending profiles) is implemented; its acceptance test against a phoss AP in the test network is in the backlog until phoss AP 0.15.0 is released ([[Implementation Plan|Implementation-Plan]]). The decisions marked "Proposed" wait for confirmation by the owner.
+Status: **implementation**, slice 1 - phases 0 (Spring Boot + ph-oton wiring), 1 (skeleton with runtime extensions), 2 (PostgreSQL store), 3 (sources and ingest API), 4 (report creation), 6 (scheduler and HA) and 7 (UI with dashboard) are done, phase 8 (hardening and documentation) is done except the release; phase 5 (sending profiles) is implemented; its acceptance test against a phoss AP in the test network is in the backlog until phoss AP 0.15.0 is released ([[Implementation Plan|Implementation-Plan]]). The decisions marked "Proposed" wait for confirmation by the owner.
 
 ![System context](images/system-context.png)
+
+## Using the collector
+
+* [[User Guide|User-Guide]] - roles, sources and their checklist, dashboard, monthly cycle, run actions
+* [[Operations]] - Docker image, `/ping` and `/ready`, several instances, sizing, data retention
+* [[Runtime Extensions|Runtime-Extensions]] - writing and loading a sending profile or startup check
+* [[Security Review|Security-Review]] - findings of the review of slice 1 and their resolution
 
 ## Planning
 

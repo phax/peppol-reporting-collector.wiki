@@ -1,4 +1,9 @@
 * [[Home]]
+* **Using the collector**
+  * [[User Guide|User-Guide]]
+  * [[Operations]]
+  * [[Runtime Extensions|Runtime-Extensions]]
+  * [[Security Review|Security-Review]]
 * **Planning**
   * [[Architecture Overview|Architecture-Overview]]
   * [[Ingest API|Ingest-API]]
