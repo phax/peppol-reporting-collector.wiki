@@ -36,13 +36,14 @@ Upstream dependencies: see [[Upstream Tasks|Upstream-Tasks]]. peppol-ap-support 
 | Topic | Content | Waits for |
 |-------|---------|-----------|
 | Acceptance test of phase 5 | Against a phoss AP in the test network: report sent, delivery status `SENT` shown; a crash between "message ID stored" and "AP answered" repeats the request with the same message ID; a replacement waits until the previous generation is final; the demo profile from `/ext` can be selected. Then phase 5 is marked ✅ | The release of phoss AP 0.15.0 (owner decision, 2026-12-07); the later phases go ahead meanwhile |
-| Release of slice 1 | The exit criterion of phase 8 | The phase 5 acceptance test; releases of the snapshot dependencies peppol-ap-support 3.0.0 and peppol-reporting 5.0.1; owner decision whether the notification and lifecycle SPIs ([[ADR 0016\|ADR-0016-Runtime-Extensions]], "v1 calls it") and the TOTP second factor ([[ADR 0005\|ADR-0005-Authentication]]) are needed for it |
+| Release of slice 1 | The exit criterion of phase 8. The notification and lifecycle SPIs are part of it and done ([[ADR 0016\|ADR-0016-Runtime-Extensions]], [[Open Questions\|Open-Questions]] Q40) | The phase 5 acceptance test; releases of the snapshot dependencies peppol-ap-support 3.0.0 and peppol-reporting 5.0.1 |
+| TOTP second factor | Optional TOTP second factor per user in the UI, as in phorm-uploader ([[ADR 0005\|ADR-0005-Authentication]]) | Not needed for the release of slice 1 (owner decision, 2026-12-07, [[Open Questions\|Open-Questions]] Q41) |
 
 ## Later (after v1)
 
 | Topic | Content |
 |-------|---------|
-| Active notification | Notify operators on `INVALID`, `FAILED`, delivery status `FAILED`, runs sent late, silent sources, blocked runs from day 11 and late items before the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]). v1 shows all of these on the dashboard and in the log and calls the notification SPI ([[ADR 0016\|ADR-0016-Runtime-Extensions]]); an e-mail implementation (other channels as further implementations) follows without touching the worker ([[Open Questions\|Open-Questions]] Q7). |
+| Active notification | Notify operators on `INVALID`, `FAILED`, delivery status `FAILED`, runs sent late, silent sources, blocked runs from day 11 and late items before the deadline ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]). v1 shows all of these on the dashboard and in the log and calls the notification SPI `ICollectorNotificationHandlerSPI` ([[ADR 0016\|ADR-0016-Runtime-Extensions]], [[Runtime Extensions\|Runtime-Extensions]]); an e-mail implementation (other channels as further implementations) follows without touching the worker ([[Open Questions\|Open-Questions]] Q7). |
 
 ## Testing
 

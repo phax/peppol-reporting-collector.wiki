@@ -27,6 +27,7 @@ With the Redis channel, Redis only holds data in transit - the lists `peppol:col
 | `last_submission_dt` | `timestamp(3)` NULL | Last accepted envelope; shown in the UI, used for the completeness warning ([[ADR 0011\|ADR-0011-Schedule-and-Late-Items]]) |
 | `last_exchange_dt` | `timestamp(3)` NULL | Latest `exchangedt` received |
 | `own_reporting_off_dt`, `own_reporting_off_by` | `timestamp(3)` NULL, `varchar(64)` NULL | When and by whom the operator confirmed that the source creates and sends no reports itself ([[Ingest API\|Ingest-API]], Q23) |
+| `silence_notified_dt` | `timestamp(3)` NULL | When the notification handlers were told that the source is silent; reset by the next submission and when a disabled source is enabled ([[ADR 0016\|ADR-0016-Runtime-Extensions]]; Flyway `V3__Notification.sql`) |
 
 ## `rc_item` - the reporting items
 

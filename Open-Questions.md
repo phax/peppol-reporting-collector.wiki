@@ -57,6 +57,9 @@
 | Q37: how to store large reports | GZip "everywhere" (every storage, report and sending report), "we need the indicator" per entry, "add to the existing flyway migration" (`V3`, not yet released) ([[ADR 0008\|ADR-0008-Report-Storage]], [peppol-ap-support#9](https://github.com/phax/peppol-ap-support/issues/9)) |
 | Q38: compression threshold | "threshold of 1MB": the collector keeps the default of 1 MiB, smaller payloads are stored uncompressed ([[ADR 0008\|ADR-0008-Report-Storage]]) |
 | Q39: local test database | "create a new empty db in the existing server on docker": the database `peppol-collector` lives in the existing PostgreSQL on port 5432; the Docker Compose file is for machines without one ([[ADR 0007\|ADR-0007-Database-Access]]) |
+| Q40: notification and lifecycle SPIs in slice 1 | "yes add them" (2026-12-07): part of slice 1 ([[ADR 0016\|ADR-0016-Runtime-Extensions]], [[Runtime Extensions\|Runtime-Extensions]]) |
+| Q41: TOTP second factor in slice 1 | "put to backlog" (2026-12-07): not needed for the release of slice 1 ([[ADR 0005\|ADR-0005-Authentication]], [[Implementation Plan\|Implementation-Plan]] backlog) |
+| Q42: production mode in the Docker image | "no, not needed" (2026-12-07): the image does not set `global.production=true`; it stays a setting of the deployment ([[Operations]]) |
 
 ## Open
 

@@ -1,6 +1,6 @@
 # ADR 0016 - Runtime extensions via ServiceLoader SPIs and `/ext`
 
-Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"; Q32: the startup check, notification and lifecycle SPIs)
+Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"; Q32: the startup check, notification and lifecycle SPIs; 2026-12-07, Q40: notification and lifecycle SPIs "yes add them" for slice 1 - implemented)
 
 ## Context
 
@@ -34,11 +34,19 @@ Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]
   |-----|---------|-------------|--------|
   | `IReportSendingProfileProviderSPI` | Creates the sending profile ([[ADR 0017\|ADR-0017-Sending-Profiles]]) | One, selected by `peppol.collector.sending.profile` | Accepted (Q26) |
   | `ICollectorStartupCheckSPI` | Checks configuration and environment on start; an error stops the start, a warning is logged (as `IAPStartupCheckSPI`) | Many | Accepted (Q32) |
-  | `ICollectorNotificationHandlerSPI` | Failure callbacks: run `INVALID` or `FAILED`, run sent late, hand-over failed `alert-after` times, delivery status `FAILED`, silent source, run blocked from day 11, source checklist not confirmed, late items before the deadline | Many | Accepted (Q32) |
-  | `ICollectorLifecycleEventSPI` | Success callbacks: envelope stored, run created, run handed over, delivery status changed | Many | Accepted (Q32) |
+  | `ICollectorNotificationHandlerSPI` | Failure callbacks: run `INVALID` or `FAILED`, run sent late, hand-over failed `alert-after` times, delivery status `FAILED`, silent source, run blocked from day 11, source checklist not confirmed, late items before the deadline | Many | Implemented (Q32, Q40) |
+  | `ICollectorLifecycleEventSPI` | Success callbacks: envelope stored, run created, report created, run handed over, delivery status changed | Many | Implemented (Q32, Q40) |
 
   * The notification SPI is the "notifier interface" planned for active notification ([[Open Questions|Open-Questions]] Q7): v1 calls it, a mail implementation can follow as an extension without changing the worker.
-  * Telemetry (phase 13) can be built as a lifecycle / notification implementation, as `phoss-ap-otel` is in phoss AP.
+  * Telemetry (phase 13) can be built as a lifecycle / notification implementation, as `phoss-ap-otel` is in phoss AP. For this the lifecycle SPI also reports the created report with its item count ("report created"), which the list of Q32 did not name.
+* **When a callback is made** (implementation of Q40): exactly once per event, by the instance that recorded the change, after it was stored - the conditional writes of the worker (ADR 0010) decide which instance that is. The callbacks are synchronous; a handler that needs time hands the work over to its own thread. The run is identified by the value type `ReportRunInfo` (run ID, report type ID, period, generation).
+  * Run events (`INVALID`, `FAILED`, sent late, report created, handed over, delivery status) come from the worker step that wrote the state; "run created" from the monthly trigger and the page "Runs".
+  * Hand-over alert: once, when the failed attempts of a run being handed over reach `peppol.collector.sending.alert-after` - when the dashboard starts to show the error.
+  * Build blocked: when the stored completeness finding of the run changes while it is an error (day 11 on); the text gets the reminder suffix on day 11, so this is once, and again only if the set of waiting sources changes.
+  * Source checklist: after a valid report was created, once per enabled source without confirmation - when a second report becomes possible.
+  * Late items: per accepted envelope that stored new items of a period whose latest generation already has a report, while the deadline has not passed; one call per report type with the number of new items.
+  * Silent source: a check at the worker interval on every instance (only with `worker.enabled=true` and a registered notification handler); `rc_source.silence_notified_dt` is set with a conditional update, so exactly one instance notifies; the next submission, or enabling a disabled source, resets it.
+  * Envelope stored: per accepted envelope, with the counts of stored, duplicate and skipped items.
 * Every SPI of the "one selected by ID" kind is checked at start: the configured ID must exist exactly once on the classpath, otherwise the start fails (as phoss AP does for `forwarding.spi.id`).
 * SPI calls are made by the collector inside its own error handling: an exception of a "many" callback is logged and never changes a run; an exception of the sending profile is a failed hand-over attempt.
 

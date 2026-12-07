@@ -87,7 +87,7 @@ Needed when the Redis ingestion or the sending profile `redis` is on. Client: Je
 | `peppol.collector.schedule.hour` / `.minute` | `6` / `7` | 0 to 23 / 0 to 59 |
 | `peppol.collector.schedule.time-zone` | `UTC` | Time zone of day and time, e.g. `Europe/Vienna`; an invalid ID is logged and UTC is used |
 | `peppol.collector.schedule.hold` | `false` | The runs created by the schedule stop at `CREATED` until an operator releases them |
-| `peppol.collector.completeness.max-silence` | `7d` | Before a report is built, warn about every enabled source that has not submitted for this long (or never); the warning is stored on the run and logged |
+| `peppol.collector.completeness.max-silence` | `7d` | Before a report is built, warn about every enabled source that has not submitted for this long (or never); the warning is stored on the run and logged. With a notification handler ([[Runtime Extensions\|Runtime-Extensions]]) a source that becomes silent is also notified once, checked at the worker interval |
 | `peppol.collector.completeness.block` | `false` | Keep a run in `PLANNED` (checked again every minute, no failed attempt) until every enabled source submitted after the end of the period, or an operator chooses "build anyway" on the run page; from day 11 the wait is logged and shown as an error |
 | `peppol.collector.worker.enabled` | `true` | Run the worker loop on this instance; `false` leaves the runs to the other instances |
 | `peppol.collector.worker.interval` | `1m` | Pause between two passes of the worker loop; Spring Boot syntax (`30s`, `1m`); the first pass starts one interval after the start |
@@ -101,7 +101,7 @@ The report is handed over by exactly one sending profile ([[ADR 0017\|ADR-0017-S
 | Key | Default | Meaning |
 |-----|---------|---------|
 | `peppol.collector.sending.profile` | `phoss-ap` | ID of the sending profile: `phoss-ap` ([[ADR 0009\|ADR-0009-Sending-Profile-phoss-AP]]), `redis` (from phase 12, [[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]: `LPUSH` to `<key-prefix>out`) or the ID of an extension ([[ADR 0016\|ADR-0016-Runtime-Extensions]]), e.g. `demo-logging` of the extension demo (only logs, never sends); the start fails if no profile or more than one profile with this ID is on the classpath, or if the profile cannot read its keys |
-| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error on the dashboard and the run page; at least 1, an invalid value is logged and the default is used |
+| `peppol.collector.sending.alert-after` | `5` | Failed hand-over attempts after which a run in `SUBMITTING` is shown as error on the dashboard and the run page, and the notification handlers are told once; at least 1, an invalid value is logged and the default is used |
 | `peppol.collector.sending.status-interval` | `15m` | How often the delivery status of a handed-over run is queried, for profiles with a status query; the first query is one interval after the hand-over; Spring Boot syntax |
 | `peppol.collector.sending.status-max-age` | `30d` | No further status query this long after the hand-over |
 | `peppol.collector.sending.<profile ID>.*` | | Keys of the profile, passed as key prefix to `initFromConfiguration` |

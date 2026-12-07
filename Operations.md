@@ -31,7 +31,7 @@ Configuration comes from environment variables (dots become underscores, upper c
 
 | Setting | Why |
 |---------|-----|
-| `global.production=true` and `peppol.collector.admin.initial-password` | In production mode the collector refuses to start while the predefined administrator has the default password |
+| `global.production=true` and `peppol.collector.admin.initial-password` | In production mode the collector refuses to start while the predefined administrator has the default password. The Docker image does not set production mode (owner decision, [[Open Questions\|Open-Questions]] Q42); set it in the deployment |
 | `peppol.collector.jdbc.password`, `peppol.collector.sending.phoss-ap.token` | The shipped `application.properties` only has development values |
 | HTTPS in front of the collector, `peppol.collector.security.hsts.enabled=true` | Logins, tokens and reports must not travel in clear text |
 | `server.servlet.session.cookie.secure=true` | Behind a TLS-terminating proxy the servlet container does not know that the request was HTTPS |
