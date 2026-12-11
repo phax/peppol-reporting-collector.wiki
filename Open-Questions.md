@@ -60,6 +60,7 @@
 | Q40: notification and lifecycle SPIs in slice 1 | "yes add them" (2026-12-07): part of slice 1 ([[ADR 0016\|ADR-0016-Runtime-Extensions]], [[Runtime Extensions\|Runtime-Extensions]]) |
 | Q41: TOTP second factor in slice 1 | "put to backlog" (2026-12-07): not needed for the release of slice 1 ([[ADR 0005\|ADR-0005-Authentication]], [[Implementation Plan\|Implementation-Plan]] backlog) |
 | Q42: production mode in the Docker image | "no, not needed" (2026-12-07): the image does not set `global.production=true`; it stays a setting of the deployment ([[Operations]]) |
+| Q43: package of the SPIs | "Rename the package ... Split by intent (notification, sending, collecting, ...)" (2026-12-11): `api.spi` is replaced by `api.sending` (sending profile and its value types), `api.startup` (startup check) and `api.notification` (notification and lifecycle handlers, `ReportRunInfo`); a package for collecting follows with the first collecting SPI ([[ADR 0016\|ADR-0016-Runtime-Extensions]], [[Runtime Extensions\|Runtime-Extensions]]) |
 
 ## Open
 

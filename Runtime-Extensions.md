@@ -4,14 +4,14 @@ The collector can be extended without changing its code: an extension is a jar w
 
 ## Extension points
 
-Package `com.helger.peppol.reportingcollector.api.spi`:
+The SPIs are grouped by purpose into the packages below `com.helger.peppol.reportingcollector.api`: `sending` (the sending profile with its value types), `startup` (the startup checks) and `notification` (notification and lifecycle handlers with `ReportRunInfo`).
 
-| SPI | Purpose | Cardinality |
-|-----|---------|-------------|
-| `IReportSendingProfileProviderSPI` | Creates a sending profile (`IReportSendingProfile`) that hands the reports over to an Access Point or another system ([[ADR 0017\|ADR-0017-Sending-Profiles]]) | One is used, selected by `peppol.collector.sending.profile`; the ID must exist exactly once, otherwise the start fails |
-| `ICollectorStartupCheckSPI` | Checks configuration and environment at start; an error stops the start, a warning is logged | Many |
-| `ICollectorNotificationHandlerSPI` | Is told about everything that needs an operator - the findings of the dashboard and the log. A mail or chat notification is an implementation of it | Many |
-| `ICollectorLifecycleEventSPI` | Is told about the positive events: envelopes stored, runs created, reports created and handed over, delivery status changes. For metrics and audit trails | Many |
+| SPI | Package | Purpose | Cardinality |
+|-----|---------|---------|-------------|
+| `IReportSendingProfileProviderSPI` | `sending` | Creates a sending profile (`IReportSendingProfile`) that hands the reports over to an Access Point or another system ([[ADR 0017\|ADR-0017-Sending-Profiles]]) | One is used, selected by `peppol.collector.sending.profile`; the ID must exist exactly once, otherwise the start fails |
+| `ICollectorStartupCheckSPI` | `startup` | Checks configuration and environment at start; an error stops the start, a warning is logged | Many |
+| `ICollectorNotificationHandlerSPI` | `notification` | Is told about everything that needs an operator - the findings of the dashboard and the log. A mail or chat notification is an implementation of it | Many |
+| `ICollectorLifecycleEventSPI` | `notification` | Is told about the positive events: envelopes stored, runs created, reports created and handed over, delivery status changes. For metrics and audit trails | Many |
 
 ## Notification and lifecycle handlers
 

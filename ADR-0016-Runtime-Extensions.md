@@ -1,6 +1,6 @@
 # ADR 0016 - Runtime extensions via ServiceLoader SPIs and `/ext`
 
-Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"; Q32: the startup check, notification and lifecycle SPIs; 2026-12-07, Q40: notification and lifecycle SPIs "yes add them" for slice 1 - implemented)
+Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]] Q26: profile implementations are added via "SPI via ServiceLoader"; Q27: "We need a separate 'custom extensions' option like we have for phoss-ap"; Q32: the startup check, notification and lifecycle SPIs; 2026-12-07, Q40: notification and lifecycle SPIs "yes add them" for slice 1 - implemented; 2026-12-11, Q43: the package `api.spi` is split "by intent (notification, sending, collecting, ...)")
 
 ## Context
 
@@ -28,7 +28,7 @@ Status: Accepted (owner decisions, 2026-12-03, [[Open Questions|Open-Questions]]
 
   * `PropertiesLauncher` with `LOADER_PATH`; the Docker image sets `LOADER_PATH=/ext`. A jar placed there is found without further configuration.
   * A wiki page "Runtime Extensions" in the style of phoss AP: how it works, the extension points, writing, registering, loading (shell, Docker bind mount, baked image), confirming, breaking changes per version.
-* **Extension points** (package `com.helger.peppol.reportingcollector.api.spi`):
+* **Extension points** (one package per purpose below `com.helger.peppol.reportingcollector.api`: `sending`, `startup`, `notification`; Q43):
 
   | SPI | Purpose | Cardinality | Status |
   |-----|---------|-------------|--------|

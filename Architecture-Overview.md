@@ -114,7 +114,7 @@ Maven modules as phoss AP ([[ADR 0016|ADR-0016-Runtime-Extensions]]), created in
 
 | Module | Content |
 |--------|---------|
-| `peppol-reporting-collector-api` | SPI interfaces (`...api.spi`) and their value types, the build version `CCollectorVersion`; no Spring |
+| `peppol-reporting-collector-api` | SPI interfaces and their value types, one package per purpose (`...api.sending`, `...api.startup`, `...api.notification`), the build version `CCollectorVersion`; no Spring |
 | `peppol-reporting-collector-webapp` | The Spring Boot application (ZIP layout, `PropertiesLauncher`) with the packages below and the built-in profiles |
 | `peppol-reporting-collector-extension-demo` | Example extension; not part of a deployment |
 
