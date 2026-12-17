@@ -23,7 +23,7 @@ The work is split into slices (owner decision, 2026-12-03, [[Open Questions|Open
 
 | # | Phase | Result | Exit criterion |
 |---|-------|--------|----------------|
-| 9 | MySQL | Flyway scripts and the MySQL variant of the duplicate-skipping insert ([[ADR 0006\|ADR-0006-Item-Storage]]) | Test set of slice 1 green on MySQL |
+| 9 | MySQL | Flyway scripts (every table `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`, no `COLLATE`, [[ADR 0007\|ADR-0007-Database-Access]]) and the MySQL variant of the duplicate-skipping insert ([[ADR 0006\|ADR-0006-Item-Storage]]) | Test set of slice 1 green on MySQL, also on a database whose default collation is `utf8mb4_unicode_ci` |
 | 10 | MongoDB | MongoDB implementation of the store interfaces, indexes and `rc_schema`, one shared `MongoClient` (peppol-reporting 5.0.1), `PeppolReportStorageMongoDB` ([[ADR 0007\|ADR-0007-Database-Access]]) | Test set of slice 1 green on a single-node replica set |
 | 11 | Redis ingestion ([[ADR 0014\|ADR-0014-Redis-Ingestion]]) | `BLPOP` consumer on the keys of the enabled sources, rejected lists, push-back on database errors, UI for rejected entries | Same test set as phase 3 through Redis; two instances never store an envelope twice; database stopped during consumption: no loss except the documented crash window |
 | 12 | Redis hand-off ([[ADR 0015\|ADR-0015-Redis-Report-Hand-off]]) | Sending profile `redis`: `LPUSH` of the send request, state `HANDED_OVER`, replacements only with operator confirmation | A test consumer with `BRPOP` receives exactly the stored report; crash in `SUBMITTING` repeats the push with the same message ID |
